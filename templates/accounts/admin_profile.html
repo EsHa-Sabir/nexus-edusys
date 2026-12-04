@@ -1,0 +1,123 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block for Admin Profile Management -->
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<!-- MAIN CONTAINER FLUID FOR ADMIN PROFILE -->
+<div class="container-fluid py-2">
+    <!-- PAGE HEADER SECTION WITH TITLE AND SUBTITLE -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">Admin Profile</h4>
+            <p class="text-muted small mb-0">Manage your personal details and profile picture</p>
+        </div>
+    </div>
+
+    <!-- START: Unified Form for Profile and User Information Updates -->
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-4 justify-content-center">
+            
+            <!-- Left Column: Profile Picture Management Section -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 text-center p-4 h-100">
+                    <div class="position-relative d-inline-block mx-auto mb-3">
+                        <!-- Image Display Logic: Check if uploaded profile image exists, otherwise fallback to UI Avatars generator -->
+                        {% if request.user.profile_image %}
+                            <img src="{{ request.user.profile_image.url }}" alt="Profile" class="rounded-circle shadow-sm" style="width: 150px; height: 150px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;">
+                        {% else %}
+                            <img src="https://ui-avatars.com/api/?name={{ admin_profile.full_name|urlencode }}&background=4f46e5&color=fff&size=150&bold=true" alt="Profile" class="rounded-circle shadow-sm" style="border: 4px solid #fff; box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;">
+                        {% endif %}
+                    </div>
+
+                    <!-- Administrator Name, Email, and Status Badge Display -->
+                    <h5 class="fw-bold mb-1 text-dark">{{ admin_profile.full_name }}</h5>
+                    <p class="text-muted small mb-2">{{ request.user.email }}</p>
+                    <div class="mb-3">
+                        <span class="badge bg-success bg-opacity-10 text-success px-3 py-1 rounded-pill fw-semibold border border-success border-opacity-25">
+                            {{ admin_profile.employment_status|default:"Active" }}
+                        </span>
+                    </div>
+                    <hr class="my-3 opacity-25">
+
+                    <!-- Image Upload Input Field -->
+                    <div class="mb-4 text-start">
+                        <label class="form-label small fw-semibold text-dark">Change Image</label>
+                        {{ user_form.profile_image }}
+                        <div class="form-text small">Max size: 2MB. Leave empty to keep current.</div>
+                    </div>
+
+                    <!-- Remove Profile Picture Button (Displayed only if profile image exists) -->
+                    {% if request.user.profile_image %}
+                        <button type="submit" name="remove_photo" class="btn btn-outline-danger btn-sm rounded-3 py-2 fw-semibold w-100" formnovalidate onclick="return confirm('Are you sure you want to delete your profile picture?');">
+                            <i class="fa-solid fa-trash-can me-1"></i> Remove Current Image
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Column: Personal Information Form Fields -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h6 class="fw-bold mb-4 text-primary border-bottom pb-2" style="color: var(--theme-primary, #4f46e5) !important;">Personal Information</h6>
+                    
+                    <div class="row g-3">
+                        <!-- Full Name Input Field -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">Full Name</label>
+                            {{ admin_form.full_name }}
+                            {% if admin_form.full_name.errors %}
+                                <div class="text-danger small mt-1">{{ admin_form.full_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Phone Number Input Field -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">Phone Number</label>
+                            {{ admin_form.phone }}
+                            {% if admin_form.phone.errors %}
+                                <div class="text-danger small mt-1">{{ admin_form.phone.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- CNIC Number Input Field -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">CNIC Number</label>
+                            {{ admin_form.cnic }}
+                            {% if admin_form.cnic.errors %}
+                                <div class="text-danger small mt-1">{{ admin_form.cnic.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Email Address Display Field (Read Only) -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">Email Address (Read Only)</label>
+                            <input type="text" class="form-control bg-light" value="{{ request.user.email }}" disabled>
+                        </div>
+
+                        <!-- Residential Address Input Field -->
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-dark">Residential Address</label>
+                            {{ admin_form.address }}
+                            {% if admin_form.address.errors %}
+                                <div class="text-danger small mt-1">{{ admin_form.address.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Submit Action Button for Saving Changes -->
+                    <div class="mt-auto pt-4 text-end">
+                        <button type="submit" class="btn px-4 py-2 rounded-3 fw-semibold shadow-sm text-white" style="background-color: var(--theme-primary, #4f46e5); border-color: var(--theme-primary, #4f46e5);">
+                            <i class="fa-solid fa-check me-1"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+    <!-- END: Unified Form -->
+</div>
+{% endblock %}

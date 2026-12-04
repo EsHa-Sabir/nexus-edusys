@@ -1,0 +1,145 @@
+{% extends 'base_admin.html' %}
+{% load static timetable_filters %}
+
+{% block title %}Timetable Management{% endblock %}
+
+{% block content %}
+<!-- HEADER BANNER SECTION -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">Timetable Manager</h4>
+        <p class="text-muted mb-0 small">Select a class section to view and manage its weekly schedule.</p>
+    </div>
+    {% if selected_section %}
+    <div class="d-flex gap-2">
+        <!-- Button to add a new timetable slot for the selected section -->
+        <a href="{% url 'timetable_create' selected_section.id %}" class="btn btn-theme fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm text-white" style="background-color: var(--theme-primary, #4f46e5);">
+            <i class="fa-solid fa-plus me-2"></i> Add Slot
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- SELECTOR BAR FOR CLASS SECTIONS -->
+<div class="card border-0 shadow-sm rounded-4 mb-4 p-3">
+    <form method="GET" action="" class="row g-3 align-items-center">
+        <div class="col-md-4">
+            <label class="form-label fw-semibold small text-secondary mb-1">Select Class Section</label>
+            <!-- Automatically submits the form when a new section is selected from the dropdown -->
+            <select name="section_id" class="form-select" onchange="this.form.submit()">
+                <option value="" disabled {% if not selected_section %}selected{% endif %}>--- Choose Section ---</option>
+                {% for section in all_sections %}
+                    <option value="{{ section.id }}" {% if selected_section and selected_section.id == section.id %}selected{% endif %}>
+                        {{ section.class_level.class_name }} - {{ section.section.section_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+</div>
+
+{% if selected_section %}
+<!-- TIMETABLE TABLE CARD DISPLAYING THE WEEKLY SCHEDULE -->
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <span class="badge bg-light text-dark border px-3 py-2 rounded-3 fw-semibold">
+            <i class="fa-solid fa-chalkboard-user me-2 text-primary"></i>
+            {{ selected_section.class_level.class_name }} - {{ selected_section.section.section_name }}
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <!-- Timetable Grid Table showing Days on rows and Periods on columns -->
+        <table class="table table-bordered align-middle mb-0" style="font-size: 0.85rem; min-width: 1100px;">
+            <thead class="table-light">
+                <tr>
+                    <th class="py-3 text-center border-0" style="width: 120px;">Day / Period</th>
+                    {% for p in periods %}
+                        <th class="py-3 text-center border-0">Period {{ p }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for day in days %}
+                <tr>
+                    <!-- Day Label Column -->
+                    <td class="fw-bold text-center text-dark bg-light py-3">
+                        {{ day }}
+                    </td>
+                    <!-- Period Iteration for each Day -->
+                    {% for p in periods %}
+                        {% with day_data=grid_data|get_item:day %}
+                        {% with s=day_data|get_item:p %}
+                        
+                        <td class="p-2" style="width: 160px; height: 120px; vertical-align: top;">
+                            {% if s %}
+                                <!-- Populated Slot Container -->
+                                <div class="p-2 h-100 bg-light rounded-3 border d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            {% if s.subject_allocation %}
+                                                <span class="fw-semibold text-dark text-truncate d-block pe-1" style="max-width: 90px;" title="{{ s.subject_allocation.subject.subject_name }}">
+                                                    {{ s.subject_allocation.subject.subject_name }}
+                                                </span>
+                                            {% else %}
+                                                <span class="fw-semibold text-success text-truncate d-block pe-1" style="max-width: 90px;" title="{{ s.study_group.group_name }}">
+                                                    {{ s.study_group.group_name }}
+                                                </span>
+                                            {% endif %}
+
+                                            <!-- Action buttons for editing and deleting the timetable slot -->
+                                            <div class="d-flex gap-1">
+                                                <a href="{% url 'timetable_update' s.id %}" class="btn btn-sm btn-light text-primary border px-2 py-1" style="line-height: 1;" title="Edit Slot">
+                                                    <i class="fa-solid fa-pen-to-square" style="font-size: 11px;"></i>
+                                                </a>
+                                                <form method="POST" action="{% url 'timetable_delete' s.id %}" onsubmit="return confirm('Are you sure you want to delete this slot?');" class="d-inline m-0">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-light text-danger border px-2 py-1" style="line-height: 1;" title="Delete Slot">
+                                                        <i class="fa-solid fa-trash" style="font-size: 11px;"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        <!-- Teacher assignment or unassigned status display -->
+                                        {% if s.subject_allocation %}
+                                            {% if s.subject_allocation.teacher %}
+                                                <span class="text-muted d-block text-truncate" style="font-size: 11px;">
+                                                    <i class="fa-solid fa-user me-1 text-secondary"></i>{{ s.subject_allocation.teacher }}
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-danger bg-opacity-10 text-danger fw-bold px-2 py-1 mt-1" style="font-size: 10px;">
+                                                    <i class="fa-solid fa-triangle-exclamation me-1"></i>Unassigned
+                                                </span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted d-block" style="font-size: 11px;">Elective Group</span>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Period time slot display -->
+                                    <div class="mt-2 pt-1 border-top">
+                                        <span class="text-muted d-block text-truncate" style="font-size: 10px;">
+                                            <i class="fa-regular fa-clock me-1"></i>{{ s.start_time|time:"h:i A" }} - {{ s.end_time|time:"h:i A" }}
+                                        </span>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <!-- Empty slot placeholder -->
+                                <div class="h-100 w-100 d-flex align-items-center justify-content-center bg-body-tertiary rounded-3 border border-dashed text-muted" style="font-size: 11px; min-height: 100px;">
+                                    Empty Slot
+                                </div>
+                            {% endif %}
+                        </td>
+                        
+                        {% endwith %}
+                        {% endwith %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

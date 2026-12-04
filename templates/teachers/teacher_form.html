@@ -1,0 +1,90 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block title %}{{ action }} Teacher{% endblock %}
+
+{% block content %}
+<!-- MAIN CONTENT CONTAINER -->
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            
+            <!-- HEADER SECTION WITH TITLE AND BACK BUTTON -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h4 class="fw-bold text-dark mb-0">{{ action }} Teacher Record</h4>
+                <!-- Navigation link back to the teacher list view -->
+                <a href="{% url 'teacher_list' %}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+
+            <!-- TEACHER RECORD FORM FOR CREATE AND UPDATE ACTIONS -->
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-3">
+                    
+                    <!-- First Name Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    
+                    <!-- Last Name Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                    
+                    <!-- Designation Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Designation</label>
+                        {{ form.designation }}
+                    </div>
+                    
+                    <!-- Qualification Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Qualification</label>
+                        {{ form.qualification }}
+                    </div>
+                    
+                    <!-- Phone Number Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Phone Number</label>
+                        {{ form.phone }}
+                    </div>
+                    
+                    <!-- CNIC Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">CNIC</label>
+                        {{ form.cnic }}
+                    </div>
+                    
+                    <!-- Gender Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Gender</label>
+                        {{ form.gender }}
+                    </div>
+                    
+                    <!-- Employment Status Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Employment Status</label>
+                        {{ form.employment_status }}
+                    </div>
+                    
+                    <!-- Address Field -->
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Address</label>
+                        {{ form.address }}
+                    </div>
+                </div>
+
+                <!-- FORM ACTION BUTTONS -->
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a href="{% url 'teacher_list' %}" class="btn btn-light px-4">Cancel</a>
+                    <button type="submit" class="btn btn-dark px-4 fw-semibold">Save Teacher</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

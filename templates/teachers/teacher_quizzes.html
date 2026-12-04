@@ -1,0 +1,92 @@
+{% extends 'base_teacher.html' %}
+{% load static %}
+
+{% block title %}Manage Quizzes | Teacher Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-laptop-code text-primary me-2"></i>Quiz Management Hub
+        </h4>
+        <p class="text-muted small mb-0">Create, configure, and manage quizzes for your classes.</p>
+    </div>
+    <div>
+        <a href="{% url 'teacher_create_quiz' %}" class="btn fw-semibold px-4 py-2.5 rounded-3 shadow-sm text-white" style="background-color: #4f46e5; border: none;">
+            <i class="fa-solid fa-plus me-2"></i> Create New Quiz
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.88rem;">
+            <thead class="table-light">
+                <tr>
+                    <th class="border-0 py-3">Quiz Title</th>
+                    <th class="border-0 py-3">Quiz Type</th>
+                    <th class="border-0 py-3">Target Group / Class</th>
+                    <th class="border-0 py-3">Total Marks</th>
+                    <th class="border-0 py-3">Schedule</th>
+                    <th class="border-0 py-3 text-end px-3" style="min-width: 170px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for quiz in quizzes %}
+                <tr>
+                    <td class="fw-semibold text-dark py-3">{{ quiz.title }}</td>
+                  <td class="py-3 px-4">
+                        {% if quiz.quiz_type == 'Auto-MCQ' %}
+                            <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1.5 rounded-pill"><i class="fa-solid fa-bolt me-1"></i> Auto-MCQ</span>
+                        {% elif quiz.quiz_type == 'Online-QA' %}
+                            <span class="badge bg-info bg-opacity-10 text-info fw-bold px-3 py-1.5 rounded-pill"><i class="fa-solid fa-brain me-1"></i> Online Q&A</span>
+                        {% elif quiz.quiz_type == 'Physical' %}
+                            <span class="badge bg-warning bg-opacity-10 text-dark fw-bold px-3 py-1.5 rounded-pill"><i class="fa-solid fa-chalkboard-user me-1"></i> Physical Test</span>
+                        {% else %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary fw-bold px-3 py-1.5 rounded-pill"><i class="fa-solid fa-file-arrow-up me-1"></i> Paper Upload</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3">
+                        {% if quiz.subject_allocation %}
+                            <div class="fw-semibold text-dark">{{ quiz.subject_allocation.subject.subject_name }}</div>
+                            <small class="text-muted">Class {{ quiz.subject_allocation.class_section.class_level.class_name }} ({{ quiz.subject_allocation.class_section.section.section_name }})</small>
+                        {% elif quiz.study_group %}
+                            <span class="fw-semibold text-dark">Group:</span> {{ quiz.study_group.group_name }}
+                        {% else %}
+                            <span class="text-muted">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-bold text-dark py-3">{{ quiz.total_marks }}</td>
+                    <td class="text-muted py-3" style="font-size: 11.5px;">
+                        {{ quiz.start_time|date:"d M Y, h:i A" }}
+                    </td>
+                    <td class="py-3 text-end px-3">
+                        <!-- CLEAN SEPARATED ICON BUTTONS -->
+                        <div class="d-inline-flex align-items-center justify-content-end gap-2">
+                            <a href="{% url 'teacher_quiz_questions' quiz.id %}" class="btn btn-sm btn-light border text-primary px-2.5 py-1.5 rounded-3" title="Add / Manage Questions">
+                                <i class="fa-solid fa-list-check"></i>
+                            </a>
+                            <a href="{% url 'teacher_evaluate_quiz_attempts' quiz.id %}" class="btn btn-sm btn-light border text-success px-2.5 py-1.5 rounded-3" title="Evaluate Marks Ledger">
+                                <i class="fa-solid fa-file-pen"></i>
+                            </a>
+                            <a href="{% url 'teacher_edit_quiz' quiz.id %}" class="btn btn-sm btn-light border text-secondary px-2.5 py-1.5 rounded-3" title="Edit Quiz">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <a href="{% url 'teacher_delete_quiz' quiz.id %}" class="btn btn-sm btn-light border text-danger px-2.5 py-1.5 rounded-3" title="Delete Quiz" onclick="return confirm('Are you sure you want to delete this quiz?');">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        No quizzes found. Click 'Create New Quiz' to set up your first assessment.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

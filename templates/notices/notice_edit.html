@@ -1,0 +1,105 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block for Editing Notice -->
+{% block title %}Edit Notice{% endblock %}
+
+{% block content %}
+<!-- MAIN CONTAINER FOR EDIT NOTICE FORM -->
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            
+            <!-- HEADER SECTION WITH TITLE AND BACK NAVIGATION BUTTON -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h4 class="fw-bold text-dark mb-0">Edit Notice</h4>
+                <!-- Navigation link back to the notice management list view -->
+                <a href="{% url 'notice_manage' %}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+
+            <!-- NOTICE EDIT FORM WITH POST METHOD -->
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-3">
+                    
+                    <!-- Notice Title Field -->
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Notice Title</label>
+                        {{ form.title }}
+                    </div>
+                    
+                    <!-- Priority Level Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Priority Level</label>
+                        {{ form.priority }}
+                    </div>
+                    
+                    <!-- Target Audience Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Target Audience</label>
+                        {{ form.target_type }}
+                    </div>
+
+                    <!-- Hidden Real ID Field for storing the specific target record ID -->
+                    <div class="d-none">
+                        {{ form.target_id }}
+                    </div>
+
+                    <!-- Dynamic Dropdowns Container for selecting specific targets (Class, Section, Teacher, or Student) -->
+                    <div class="col-12 d-none" id="dynamic_dropdowns_container">
+                        <label class="form-label fw-semibold small">Select Specific Target</label>
+                        
+                        <!-- Class selection dropdown -->
+                        <select id="class_dropdown" class="form-select target-dropdown d-none">
+                            <option value="">Select Class...</option>
+                            {% for cls in classes %}
+                                <option value="{{ cls.id }}">{{ cls.class_name }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <!-- Class section selection dropdown -->
+                        <select id="section_dropdown" class="form-select target-dropdown d-none">
+                            <option value="">Select Class Section...</option>
+                            {% for sec in sections %}
+                                <option value="{{ sec.id }}">{{ sec.class_level.class_name }} - {{ sec.section.section_name }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <!-- Teacher selection dropdown -->
+                        <select id="teacher_dropdown" class="form-select target-dropdown d-none">
+                            <option value="">Select Teacher...</option>
+                            {% for teacher in teachers %}
+                                <option value="{{ teacher.user.id }}">{{ teacher.first_name }} {{ teacher.last_name }} ({{ teacher.designation }})</option>
+                            {% endfor %}
+                        </select>
+
+                        <!-- Student selection dropdown -->
+                        <select id="student_dropdown" class="form-select target-dropdown d-none">
+                            <option value="">Select Student...</option>
+                            {% for student in students %}
+                                <option value="{{ student.user.id }}">{{ student.first_name }} {{ student.last_name }} ({{ student.registration_no }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Notice Message Field -->
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Message</label>
+                        {{ form.message }}
+                    </div>
+                </div>
+
+                <!-- FORM ACTION BUTTONS (CANCEL AND UPDATE) -->
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <!-- Cancel link to return to notice list without saving changes -->
+                    <a href="{% url 'notice_manage' %}" class="btn btn-light px-4">Cancel</a>
+                    <!-- Submit button for updating the notice record -->
+                    <button type="submit" class="btn btn-dark px-4 fw-semibold">Update Notice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

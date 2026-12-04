@@ -1,0 +1,106 @@
+{% extends 'base_teacher.html' %}
+{% load static timetable_filters %}
+
+{% block title %}My Timetable | Teacher Portal{% endblock %}
+
+{% block content %}
+<!-- HEADER BANNER SECTION -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1"><i class="fa-solid fa-calendar-week text-primary me-2"></i>My Weekly Timetable</h4>
+        <p class="text-muted mb-0 small">View your assigned class periods and teaching schedule across the week.</p>
+    </div>
+    
+</div>
+
+{% if has_timetable %}
+<!-- TIMETABLE GRID TABLE CARD -->
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold">
+            <i class="fa-solid fa-chalkboard-user me-1"></i> Faculty Weekly Schedule
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle mb-0" style="font-size: 0.85rem; min-width: 1100px;">
+            <thead class="table-light">
+                <tr>
+                    <th class="py-3 text-center border-0" style="width: 120px;">Day / Period</th>
+                    {% for p in periods %}
+                        <th class="py-3 text-center border-0">Period {{ p }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for day in days %}
+                <tr>
+                    <td class="fw-bold text-center text-dark bg-light py-3">
+                        {{ day }}
+                    </td>
+                    {% for p in periods %}
+                        {% with day_data=grid_data|get_item:day %}
+                        {% with s=day_data|get_item:p %}
+                        
+                        <td class="p-2" style="width: 160px; height: 120px; vertical-align: top;">
+                            {% if s %}
+                                <div class="p-2 h-100 bg-light rounded-3 border d-flex flex-column justify-content-between">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            {% if s.subject_allocation %}
+                                                <span class="fw-bold text-dark text-truncate d-block" style="max-width: 110px;" title="{{ s.subject_allocation.subject.subject_name }}">
+                                                    {{ s.subject_allocation.subject.subject_name }}
+                                                </span>
+                                            {% else %}
+                                                <span class="fw-bold text-success text-truncate d-block" style="max-width: 110px;" title="{{ s.study_group.group_name }}">
+                                                    {{ s.study_group.group_name }}
+                                                </span>
+                                            {% endif %}
+                                        </div>
+
+                                        <!-- Class Section Display -->
+                                        {% if s.subject_allocation %}
+                                            <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold px-2 py-1 mt-1 d-block text-truncate" style="font-size: 11px;">
+                                                <i class="fa-solid fa-school me-1"></i>{{ s.subject_allocation.class_section }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-info bg-opacity-10 text-info fw-semibold px-2 py-1 mt-1 d-block text-truncate" style="font-size: 11px;">
+                                                <i class="fa-solid fa-users-rectangle me-1"></i>{{ s.study_group.class_level }} (Elective)
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Time Slot Display -->
+                                    <div class="mt-2 pt-1 border-top">
+                                        <span class="text-muted d-block text-truncate" style="font-size: 10.5px;">
+                                            <i class="fa-regular fa-clock me-1"></i>{{ s.start_time|time:"h:i A" }} - {{ s.end_time|time:"h:i A" }}
+                                        </span>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="h-100 w-100 d-flex align-items-center justify-content-center bg-body-tertiary rounded-3 border border-dashed text-muted opacity-50" style="font-size: 11px; min-height: 100px;">
+                                    Free Period
+                                </div>
+                            {% endif %}
+                        </td>
+                        
+                        {% endwith %}
+                        {% endwith %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<!-- EMPTY STATE WHEN NO TIMETABLE AVAILABLE -->
+<div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+    <div class="py-4">
+        <i class="fa-solid fa-calendar-xmark fs-1 text-muted opacity-50 mb-3 d-block"></i>
+        <h5 class="fw-bold text-dark">No Timetable Assigned Yet</h5>
+        <p class="text-muted small mb-0">System administrator ne abhi tak aapke liye koi timetable slots schedule nahi kiye hain. Bara-e-karam admin se rabta karein.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

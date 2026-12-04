@@ -1,0 +1,258 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block for Admin Dashboard System Overview -->
+{% block title %}Admin Dashboard | System Overview{% endblock %}
+
+{% block content %}
+<!-- Chart.js CDN Library Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- HEADER BANNER SECTION WITH USER WELCOME AND QUICK ACTIONS -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">System Overview</h4>
+        <p class="text-muted mb-0 small">
+            Welcome back, <strong>{{ request.user.admin_profile.full_name|default:"Administrator" }}</strong> | Active Session: 
+            <span class="badge bg-primary bg-opacity-10 text-primary fw-bold">{{ active_year.year_code|default:"No Active Year" }}</span>
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <!-- Quick Admission Action Button -->
+        <a href="{% url 'add_student' %}" class="btn btn-theme fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm">
+            <i class="fa-solid fa-user-plus me-2"></i> Quick Admission
+        </a>
+        <!-- Run Annual Promotion Action Button -->
+        <a href="{% url 'run_annual_promotion' %}" class="btn btn-outline-danger fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm">
+            <i class="fa-solid fa-arrows-rotate me-2"></i> Run Promotion
+        </a>
+    </div>
+</div>
+
+<!-- METRIC CARDS GRID CONTAINER -->
+<div class="row g-3 mb-4">
+    <!-- Total Students Metric Card -->
+    <div class="col-xl-3 col-sm-6">
+        <div class="metric-card p-3 bg-white border rounded-4 shadow-sm">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-muted fw-semibold small">Total Students</span>
+                <div class="metric-icon-wrapper p-2 bg-primary bg-opacity-10 text-primary rounded-3">
+                    <i class="fa-solid fa-user-graduate fs-5"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold text-dark mb-2">{{ total_students }}</h3>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1" style="font-size: 11px;">
+                    Active Registered
+                </span>
+                <span class="text-muted small">in system</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Teachers Metric Card -->
+    <div class="col-xl-3 col-sm-6">
+        <div class="metric-card p-3 bg-white border rounded-4 shadow-sm">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-muted fw-semibold small">Active Teachers</span>
+                <div class="metric-icon-wrapper p-2 bg-success bg-opacity-10 text-success rounded-3">
+                    <i class="fa-solid fa-chalkboard-user fs-5"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold text-dark mb-2">{{ total_teachers }}</h3>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1" style="font-size: 11px;">
+                    Staff Active
+                </span>
+                <span class="text-muted small">teaching staff</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fee Collection Metric Card -->
+    <div class="col-xl-3 col-sm-6">
+        <div class="metric-card p-3 bg-white border rounded-4 shadow-sm">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-muted fw-semibold small">Fee Collected</span>
+                <div class="metric-icon-wrapper p-2 bg-warning bg-opacity-10 text-warning rounded-3">
+                    <i class="fa-solid fa-wallet fs-5"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold text-dark mb-2">Rs {{ fee_paid|floatformat:0 }}</h3>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning bg-opacity-10 text-warning fw-bold px-2 py-1" style="font-size: 11px;">
+                    {{ fee_percentage }}% Collected
+                </span>
+                <span class="text-muted small">of total target</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Class Sections Metric Card -->
+    <div class="col-xl-3 col-sm-6">
+        <div class="metric-card p-3 bg-white border rounded-4 shadow-sm">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-muted fw-semibold small">Class Sections</span>
+                <div class="metric-icon-wrapper p-2 bg-info bg-opacity-10 text-info rounded-3">
+                    <i class="fa-solid fa-door-open fs-5"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold text-dark mb-2">{{ total_class_sections }}</h3>
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-muted small">Total Managed Sections</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS SECTION CONTAINER -->
+<div class="row g-4 mb-4">
+    <!-- Chart 1: Class-Wise Student Distribution Container Card -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-dark mb-0">Student Distribution per Class</h6>
+                <span class="badge bg-light text-dark border">Academic Year {{ active_year.year_code }}</span>
+            </div>
+            <div style="height: 280px;">
+                <canvas id="classDistributionChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 2: Fee Status Breakdown Container Card -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h6 class="fw-bold text-dark mb-3">Fee Collection Overview</h6>
+            <div style="height: 230px;" class="d-flex justify-content-center">
+                <canvas id="feeStatusChart"></canvas>
+            </div>
+            <div class="mt-3 pt-2 border-top d-flex justify-content-around text-center small">
+                <div>
+                    <span class="text-muted">Unpaid</span>
+                    <p class="fw-bold text-danger mb-0">Rs {{ fee_unpaid|floatformat:0 }}</p>
+                </div>
+                <div>
+                    <span class="text-muted">Late</span>
+                    <p class="fw-bold text-warning mb-0">Rs {{ fee_late|floatformat:0 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENT LAYOUT SECTION -->
+<div class="row g-4">
+    <!-- Left Column Container: Quick Actions & Recent Admissions -->
+    <div class="col-lg-8">
+        <!-- Quick Management Shortcuts Card -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4 p-4">
+            <h6 class="fw-bold text-dark mb-3">Management Shortcuts</h6>
+            <div class="row g-3">
+                <!-- Timetable Management Shortcut Link -->
+                <div class="col-sm-4">
+                    <a href="{% url 'timetable_manager' %}" class="btn btn-light w-100 text-start p-3 rounded-3 border d-flex align-items-center gap-3">
+                      <i class="fa-solid fa-calendar-days fs-4"></i>
+                        <div>
+                            <div class="fw-bold text-dark small">Manage Timetable</div>
+                            <small class="text-muted">Schedules & Routines</small>
+                        </div>
+                    </a>
+                </div>
+                <!-- Fee Collection Shortcut Link -->
+                <div class="col-sm-4">
+                    <a href="{% url 'finance:fee_list' %}" class="btn btn-light w-100 text-start p-3 rounded-3 border d-flex align-items-center gap-3">
+                        <i class="fa-solid fa-file-invoice-dollar text-success fs-4"></i>
+                        <div>
+                            <div class="fw-bold text-dark small">Collect Fee</div>
+                            <small class="text-muted">Student Accounts</small>
+                        </div>
+                    </a>
+                </div>
+                <!-- Class Sections Management Shortcut Link -->
+                <div class="col-sm-4">
+                    <a href="{% url 'class_section_list' %}" class="btn btn-light w-100 text-start p-3 rounded-3 border d-flex align-items-center gap-3">
+                        <i class="fa-solid fa-sitemap text-info fs-4"></i>
+                        <div>
+                            <div class="fw-bold text-dark small">Class Sections</div>
+                            <small class="text-muted">Allocations</small>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Admissions Table Card Container -->
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h6 class="fw-bold text-dark mb-0">Recent Admissions</h6>
+                    <small class="text-muted">Latest students added to system</small>
+                </div>
+                <a href="{% url 'student_list' %}" class="text-decoration-none fw-bold small text-primary">View All Students</a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0">Student Name</th>
+                            <th class="border-0">Class Admitted</th>
+                            <th class="border-0">Admission No</th>
+                            <th class="border-0">Date</th>
+                            <th class="border-0">Fee</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Loop Through Each Recent Admission Record -->
+                        {% for record in recent_admissions %}
+                        <tr>
+                            <td class="fw-semibold text-dark">{{ record.student.first_name }} {{ record.student.last_name }}</td>
+                            <td class="text-muted">{{ record.class_level.class_name }}</td>
+                            <td class="text-muted"><span class="badge bg-light text-dark border">{{ record.admission_no }}</span></td>
+                            <td class="text-muted small">{{ record.admission_date }}</td>
+                            <td class="fw-bold text-success">Rs {{ record.admission_fee }}</td>
+                        </tr>
+                        {% empty %}
+                        <!-- Empty State Row when No Recent Admissions Found -->
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">No recent admission records found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column Container: System Notices and Announcements Logs -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h6 class="fw-bold text-dark mb-4">Latest System Announcements</h6>
+            
+            <div class="d-flex flex-column gap-3">
+                <!-- Loop Through Each System Notice Record -->
+                {% for notice in recent_notices %}
+                <div class="p-3 rounded-3 bg-light border-start border-4 {% if notice.priority == 'High' %}border-danger{% elif notice.priority == 'Normal' %}border-primary{% else %}border-secondary{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold text-dark small">{{ notice.title }}</span>
+                        <span class="badge {% if notice.priority == 'High' %}bg-danger{% else %}bg-primary{% endif %} bg-opacity-10 text-dark" style="font-size: 10px;">{{ notice.priority }}</span>
+                    </div>
+                    <p class="text-muted small mb-1">{{ notice.message|truncatewords:12 }}</p>
+                    <small class="text-muted" style="font-size: 11px;"><i class="fa-regular fa-clock me-1"></i>{{ notice.created_at|timesince }} ago</small>
+                </div>
+                {% empty %}
+                <!-- Empty State Message when No Notices Exist -->
+                <p class="text-muted small text-center py-4">No active system notices.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Script Tags (To safely convert Django variables into JS JSON format) -->
+{{ chart_class_labels|json_script:"chart-class-labels" }}
+{{ chart_class_data|json_script:"chart-class-data" }}
+{{ chart_fee_data|json_script:"chart-fee-data" }}
+
+{% endblock %}

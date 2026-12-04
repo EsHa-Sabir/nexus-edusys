@@ -1,0 +1,82 @@
+{% extends 'base_teacher.html' %}
+{% load static %}
+
+{% block title %}Edit Notice | Teacher Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h4 class="fw-bold text-dark mb-0">Edit Notice</h4>
+                <a href="{% url 'teacher_notices' %}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Notice Title</label>
+                        {{ form.title }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Priority Level</label>
+                        {{ form.priority }}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Target Audience</label>
+                        <select name="target_type" id="target_type_select" class="form-select">
+                            <option value="ALL_TAUGHT_SECTIONS" {% if form.target_type.value == 'ALL_TAUGHT_SECTIONS' %}selected{% endif %}>All Class Sections I Teach</option>
+                            <option value="CLASS_SECTION" {% if form.target_type.value == 'CLASS_SECTION' %}selected{% endif %}>Specific Class Section</option>
+                            <option value="STUDENT" {% if form.target_type.value == 'STUDENT' %}selected{% endif %}>Specific Student</option>
+                        </select>
+                    </div>
+
+                    <div class="d-none">
+                        {{ form.target_id }}
+                    </div>
+
+                    <div class="col-12 {% if form.target_type.value == 'ALL_TAUGHT_SECTIONS' %}d-none{% endif %}" id="dynamic_dropdowns_container">
+                        <label class="form-label fw-semibold small">Select Target Recipient</label>
+                        
+                        <select id="section_dropdown" class="form-select target-dropdown mb-2 {% if form.target_type.value != 'CLASS_SECTION' %}d-none{% endif %}">
+                            <option value="">Select Class Section...</option>
+                            {% for sec in sections %}
+                                <option value="{{ sec.id }}" {% if notice.distributions.first.target_id == sec.id %}selected{% endif %}>{{ sec.class_level.class_name }} - {{ sec.section.section_name }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <select id="student_dropdown" class="form-select target-dropdown {% if form.target_type.value != 'STUDENT' %}d-none{% endif %}">
+                            <option value="">Select Student...</option>
+                            {% for student in students %}
+                                <option value="{{ student.id }}" {% if notice.distributions.first.target_id == student.id %}selected{% endif %}>
+                                    {{ student.first_name }} {{ student.last_name }} 
+                                    {% for enr in student.enrollments.all %}
+                                        {% if enr.academic_year.is_active %}({{ enr.class_section }}){% endif %}
+                                    {% endfor %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Message</label>
+                        {{ form.message }}
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a href="{% url 'teacher_notices' %}" class="btn btn-light px-4">Cancel</a>
+                    <button type="submit" class="btn btn-dark px-4 fw-semibold">Update Notice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

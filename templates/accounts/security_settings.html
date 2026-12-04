@@ -1,0 +1,56 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block for Security Settings -->
+{% block title %}Security Settings{% endblock %}
+
+{% block content %}
+<!-- MAIN CONTAINER ROW FOR SECURITY SETTINGS FORM -->
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <!-- CARD CONTAINER FOR SECURITY SETTINGS -->
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <!-- CARD HEADER WITH TITLE AND ICON -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h4 class="fw-bold text-dark mb-0"><i class="fa-solid fa-shield-halved text-warning me-2"></i> Security Settings</h4>
+            </div>
+            
+            <!-- INFORMATIVE ALERT MESSAGE BOX -->
+            <div class="alert alert-info bg-info bg-opacity-10 border-info border-opacity-25 small mb-4">
+                <i class="fa-solid fa-circle-info me-2"></i> Please enter your new password. You will remain logged in to the system after the password is updated.
+            </div>
+
+            <!-- SECURITY SETTINGS FORM WRAPPER -->
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <!-- LOOP THROUGH FORM FIELDS -->
+                    {% for field in form %}
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold text-dark">{{ field.label }}</label>
+                        <!-- Apply Bootstrap styling to the default Django form input -->
+                        <input type="{{ field.field.widget.input_type }}" name="{{ field.name }}" class="form-control" {% if field.field.required %}required{% endif %}>
+                        
+                        <!-- DISPLAY FIELD HELP TEXT IF AVAILABLE -->
+                        {% if field.help_text %}
+                            <div class="text-muted mt-1 lh-sm" style="font-size: 11px;">{{ field.help_text|safe }}</div>
+                        {% endif %}
+                        
+                        <!-- DISPLAY FIELD VALIDATION ERRORS IF ANY -->
+                        {% if field.errors %}
+                            <div class="text-danger mt-1 fw-medium" style="font-size: 12px;">{{ field.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- FORM ACTION BUTTONS (CANCEL AND UPDATE) -->
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <button type="button" onclick="history.back()" class="btn btn-light px-4">Cancel</button>
+                    <button type="submit" class="btn btn-dark px-4 fw-semibold">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

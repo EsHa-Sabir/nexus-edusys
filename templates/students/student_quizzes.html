@@ -1,0 +1,100 @@
+{% extends 'base_student.html' %}
+{% load static %}
+
+{% block title %}Quizzes & Marks | Student Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-laptop-code text-primary me-2"></i>Quizzes & Marks
+        </h4>
+        <p class="text-muted mb-0 small">
+            {% if enrollment %}
+                Class: <strong>{{ enrollment.class_section }}</strong> |
+                Session: <span class="badge bg-primary bg-opacity-10 text-primary fw-bold">{{ enrollment.academic_year.year_code }}</span>
+            {% else %}
+                No active enrollment found.
+            {% endif %}
+        </p>
+    </div>
+    <div>
+        <span class="badge bg-dark text-white px-3 py-2 rounded-pill fw-semibold">
+            Cumulative Quiz Marks: {{ total_obtained }} / {{ total_possible }}
+        </span>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.88rem;">
+            <thead class="table-light">
+                <tr>
+                    <th class="border-0 py-3">Quiz Title</th>
+                    <th class="border-0 py-3">Subject</th>
+                    <th class="border-0 py-3">Type</th>
+                    <th class="border-0 py-3">Window</th>
+                    <th class="border-0 py-3">Marks</th>
+                    <th class="border-0 py-3 text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in quiz_items %}
+                {% with q=item.quiz att=item.attempt %}
+                <tr>
+                    <td class="fw-bold text-dark py-3">{{ q.title }}</td>
+                    <td class="py-3">
+                        {% if q.subject_allocation %}
+                            <span class="fw-semibold text-dark">{{ q.subject_allocation.subject.subject_name }}</span>
+                        {% elif q.study_group %}
+                            <span class="fw-semibold text-dark">{{ q.study_group.subject.subject_name }}</span>
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle ms-1">{{ q.study_group.group_name }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3">
+                        <span class="badge bg-light text-dark border">{{ q.get_quiz_type_display }}</span>
+                    </td>
+                    <td class="py-3 small text-muted">
+                        <div>Start: {{ q.start_time|date:"d M, h:i A" }}</div>
+                        <div>End: {{ q.end_time|date:"d M, h:i A" }}</div>
+                    </td>
+                    <td class="py-3 fw-bold">
+                        {% if att and att.obtained_marks is not None %}
+                            <span class="text-success">{{ att.obtained_marks }}</span> / {{ q.total_marks }}
+                            {% if att.evaluated_by_teacher %}
+                                <span class="badge bg-info-subtle text-info border border-info-subtle ms-1" style="font-size: 10px;">Checked</span>
+                            {% endif %}
+                        {% elif att and att.is_submitted %}
+                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending Grading</span>
+                        {% else %}
+                            <span class="text-muted">-- / {{ q.total_marks }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3 text-end">
+                        {% if item.can_attempt %}
+                            <a href="{% url 'student_attempt_quiz' q.id %}" class="btn btn-sm btn-dark px-3 rounded-3 fw-semibold">
+                                Attempt Quiz
+                            </a>
+                        {% elif item.window_status == 'upcoming' %}
+                            <span class="badge bg-secondary-subtle text-secondary border px-3 py-2 rounded-pill">Not Started</span>
+                        {% else %}
+                            <a href="{% url 'student_attempt_quiz' q.id %}" class="btn btn-sm btn-outline-dark px-3 rounded-3">
+                                {% if att and att.is_submitted %}View Result{% else %}Closed{% endif %}
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endwith %}
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-clipboard-question fs-2 opacity-50 mb-2 d-block"></i>
+                        Aapke subjects ya study group ke liye abhi koi quiz available nahi hai.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

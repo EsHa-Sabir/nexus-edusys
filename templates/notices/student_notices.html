@@ -1,0 +1,108 @@
+{% extends 'base_student.html' %}
+{% load static %}
+
+{% block title %}Notice Board | Nexus EduSys{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">Notice Board</h4>
+        <p class="text-muted mb-0 small">Official announcements from Administration and your Teachers</p>
+    </div>
+    <div>
+        <span class="badge bg-dark text-white px-3 py-2 rounded-pill fw-semibold">
+            <i class="fa-solid fa-bell me-1"></i> {{ notices|length }} Notice{{ notices|length|pluralize }}
+        </span>
+    </div>
+</div>
+
+<!-- Sleek Search & Priority Filter Bar -->
+<div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+    <form method="GET" class="row g-2 align-items-center">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted rounded-start-3">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" name="q" value="{{ search_query }}" class="form-control bg-light border-start-0 shadow-none rounded-end-3" placeholder="Search notices by title...">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-muted rounded-start-3">
+                    <i class="fa-solid fa-layer-group"></i>
+                </span>
+                <select name="priority" class="form-select bg-light border-start-0 shadow-none rounded-end-3">
+                    <option value="">All Priorities</option>
+                    <option value="High" {% if selected_priority == 'High' %}selected{% endif %}>High Priority</option>
+                    <option value="Normal" {% if selected_priority == 'Normal' %}selected{% endif %}>Normal Priority</option>
+                    <option value="Low" {% if selected_priority == 'Low' %}selected{% endif %}>Low Priority</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-dark w-100 fw-semibold rounded-3 shadow-sm d-flex align-items-center justify-content-center gap-2 py-2">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Filter</span>
+            </button>
+            {% if search_query or selected_priority %}
+                <a href="{% url 'student_notices' %}" class="btn btn-outline-dark rounded-3 px-3 d-flex align-items-center justify-content-center" title="Reset Filters">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Notices Feed -->
+<div class="row g-3">
+    {% for notice in notices %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <h5 class="fw-bold text-dark mb-0">{{ notice.title }}</h5>
+                    {% if notice.priority == 'High' %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-bold px-2 py-1">High</span>
+                    {% elif notice.priority == 'Normal' %}
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold px-2 py-1">Normal</span>
+                    {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle fw-bold px-2 py-1">Low</span>
+                    {% endif %}
+                </div>
+                <span class="text-muted small">
+                    <i class="fa-regular fa-clock me-1"></i>{{ notice.created_at|date:"d M, Y - h:i A" }}
+                </span>
+            </div>
+
+            <p class="text-secondary mb-3" style="white-space: pre-line; line-height: 1.6;">{{ notice.message }}</p>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 border-top text-muted small gap-2">
+                <span>
+                    <i class="fa-solid fa-user-shield text-primary me-1"></i>
+                    Sent by:
+                    {% if notice.sender.teacher_profile %}
+                        <strong>{{ notice.sender.teacher_profile.first_name }} {{ notice.sender.teacher_profile.last_name }}</strong> (Teacher)
+                    {% else %}
+                        <strong>School Administration</strong>
+                    {% endif %}
+                </span>
+                <div class="d-flex flex-wrap gap-1">
+                    {% for dist in notice.distributions.all %}
+                        <span class="badge bg-light text-secondary border fw-normal">{{ dist.get_target_display_name }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+            <i class="fa-solid fa-bell-slash fs-2 opacity-50 mb-3 d-block"></i>
+            <h6 class="fw-bold text-dark">No Notices Found</h6>
+            <p class="small mb-0">There are currently no announcements matching your criteria.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base_student.html' %}
+{% load static %}
+
+{% block title %}{{ quiz.title }} | Student Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">{{ quiz.title }}</h4>
+        <p class="text-muted mb-0 small">
+            Type: <strong>{{ quiz.get_quiz_type_display }}</strong> |
+            Total Marks: <strong>{{ quiz.total_marks }}</strong> |
+            Ends: <strong>{{ quiz.end_time|date:"d M Y, h:i A" }}</strong>
+        </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        {% if is_open %}
+            <span id="quiz-countdown" class="badge bg-danger text-white px-3 py-2 rounded-pill fw-bold">
+                Closing soon...
+            </span>
+        {% endif %}
+        <a href="{% url 'student_quizzes' %}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Quizzes
+        </a>
+    </div>
+</div>
+
+{% if attempt and attempt.is_submitted %}
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white border-start border-4 border-success">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h6 class="fw-bold text-dark mb-1">Quiz Status: Submitted</h6>
+            <p class="text-muted small mb-0">
+                {% if attempt.obtained_marks is not None %}
+                    Obtained Marks: <strong class="text-success fs-6">{{ attempt.obtained_marks }} / {{ quiz.total_marks }}</strong>
+                {% else %}
+                    Aapki submission teacher ke paas evaluation ke liye bhej di gayi hai.
+                {% endif %}
+            </p>
+        </div>
+        {% if attempt.submission_file %}
+            <a href="{{ attempt.submission_file.url }}" target="_blank" class="btn btn-sm btn-outline-dark rounded-3">
+                <i class="fa-solid fa-file-image me-1"></i> View Uploaded Paper
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if is_upcoming %}
+<div class="alert alert-info rounded-4 shadow-sm">
+    Yeh quiz <strong>{{ quiz.start_time|date:"d M Y, h:i A" }}</strong> par shuru hoga.
+</div>
+{% elif is_expired and not attempt.is_submitted %}
+<div class="alert alert-danger rounded-4 shadow-sm">
+    Is quiz ka scheduled time (<strong>{{ quiz.end_time|date:"d M Y, h:i A" }}</strong>) khatam ho chuka hai aur quiz automatically close ho gaya hai.
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+    <form method="POST" enctype="multipart/form-data" id="student-quiz-form">
+        {% csrf_token %}
+
+        {% if quiz.quiz_type == 'Paper-Upload' %}
+            <div class="mb-3">
+                <label class="form-label fw-bold text-dark">Upload Written Quiz Paper (Photo / Scan / PDF)</label>
+                <p class="text-muted small">Paper par quiz hal kar ke saaf photo ya file yahan upload karein.</p>
+                {% if is_open %}
+                    <input type="file" name="submission_file" accept="image/*,.pdf" class="form-control" required>
+                {% elif attempt.submission_file %}
+                    <div class="mt-2">
+                        <a href="{{ attempt.submission_file.url }}" target="_blank" class="btn btn-sm btn-dark">
+                            <i class="fa-solid fa-eye me-1"></i> Open Submitted File
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            {% for row in question_rows %}
+            {% with q=row.question resp=row.response %}
+            <div class="p-3 border rounded-3 mb-3 bg-light">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="fw-bold text-dark">Q{{ forloop.counter }}. {{ q.question_text }}</span>
+                    <span class="badge bg-dark text-white">{{ q.marks }} Marks</span>
+                </div>
+
+                {% if quiz.quiz_type == 'Auto-MCQ' %}
+                    <div class="d-flex flex-column gap-2 mt-2">
+                        {% for opt in q.options.all %}
+                        <label class="form-check bg-white p-2 px-3 rounded-3 border">
+                            <input type="radio"
+                                   class="form-check-input me-2"
+                                   name="q_{{ q.id }}"
+                                   value="{{ opt.id }}"
+                                   {% if resp and resp.student_answer == opt.option_text %}checked{% endif %}
+                                   {% if not is_open %}disabled{% endif %}
+                                   {% if forloop.first and is_open %}required{% endif %}>
+                            <span>{{ opt.option_text }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                {% elif quiz.quiz_type == 'Online-QA' %}
+                    <textarea name="q_{{ q.id }}"
+                              rows="3"
+                              class="form-control bg-white mt-2"
+                              placeholder="Apna jawab yahan likhein..."
+                              {% if not is_open %}readonly{% endif %}>{{ resp.student_answer|default:'' }}</textarea>
+                {% endif %}
+
+                {% if resp and resp.marks_awarded is not None and attempt.is_submitted %}
+                    <div class="mt-2 small text-muted">
+                        Marks Awarded: <strong class="text-dark">{{ resp.marks_awarded }} / {{ q.marks }}</strong>
+                    </div>
+                {% endif %}
+            </div>
+            {% endwith %}
+            {% endfor %}
+        {% endif %}
+
+        {% if is_open %}
+        <div class="d-flex justify-content-end mt-4">
+            <button type="submit" class="btn btn-dark px-4 py-2 fw-semibold rounded-3 shadow-sm">
+                <i class="fa-solid fa-paper-plane me-2"></i>Submit Quiz
+            </button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+{% if is_open %}
+<script src="{% static 'js/script.js' %}"></script>
+
+</script>
+{% endif %}
+{% endblock %}

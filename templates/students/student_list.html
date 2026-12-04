@@ -1,0 +1,191 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block for Students Management -->
+{% block title %}Students Management{% endblock %}
+
+{% block content %}
+<!-- HEADER BANNER SECTION WITH TITLE, SUBTITLE, AND ACTION BUTTONS -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">Students</h4>
+        <p class="text-muted mb-0 small">Manage all registered students, admissions, and records.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <!-- Bulk delete button for selected students, hidden by default until selection is made -->
+        <button type="submit" form="bulkDeleteForm" id="bulkDeleteBtn" class="btn btn-outline-danger fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm d-none" onclick="return confirm('Are you sure you want to delete selected students and their admission records?');">
+            <i class="fa-solid fa-trash me-2"></i> Delete Selected
+        </button>
+        <!-- Link to add a new student record -->
+        <a href="{% url 'add_student' %}" class="btn btn-theme fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm text-white" style="background-color: var(--theme-primary, #4f46e5);">
+            <i class="fa-solid fa-user-plus me-2"></i> Add New Student
+        </a>
+    </div>
+</div>
+
+<!-- SEARCH AND FILTERS BAR FOR FILTERING STUDENT RECORDS -->
+<div class="card border-0 shadow-sm rounded-4 mb-4 p-3">
+    <form method="GET" action="" class="row g-3 align-items-center">
+        <!-- Search input field for name, B-Form, or Registration Number -->
+        <div class="col-md-3">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" name="search" value="{{ search_query }}" class="form-control border-start-0 ps-0" placeholder="Search name, B-Form, Reg No...">
+            </div>
+        </div>
+        <!-- Status filter dropdown -->
+        <div class="col-md-2">
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+                <option value="Left" {% if status_filter == 'Left' %}selected{% endif %}>Left</option>
+                <option value="Graduated" {% if status_filter == 'Graduated' %}selected{% endif %}>Graduated</option>
+            </select>
+        </div>
+        <!-- Admission type filter dropdown -->
+        <div class="col-md-2">
+            <select name="admission_type" class="form-select">
+                <option value="">All Admission Types</option>
+                <option value="New" {% if admission_type_filter == 'New' %}selected{% endif %}>New</option>
+                <option value="Transfer" {% if admission_type_filter == 'Transfer' %}selected{% endif %}>Transfer</option>
+                <option value="Re-Admission" {% if admission_type_filter == 'Re-Admission' %}selected{% endif %}>Re-Admission</option>
+                <option value="Migration" {% if admission_type_filter == 'Migration' %}selected{% endif %}>Migration</option>
+            </select>
+        </div>
+        <!-- Gender Filter Dropdown -->
+        <div class="col-md-2">
+            <select name="gender" class="form-select">
+                <option value="">All Genders</option>
+                <option value="Male" {% if gender_filter == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if gender_filter == 'Female' %}selected{% endif %}>Female</option>
+            </select>
+        </div>
+        <!-- Filter submit and reset buttons -->
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-dark w-100 fw-semibold">Filter</button>
+            <a href="{% url 'student_list' %}" class="btn btn-outline-secondary" title="Reset Filters"><i class="fa-solid fa-rotate-right"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- STUDENTS TABLE CARD WITH BULK DELETE FORM -->
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <form id="bulkDeleteForm" method="POST" action="">
+        {% csrf_token %}
+        <input type="hidden" name="bulk_delete" value="1">
+        
+        <div class="table-responsive">
+            <!-- Students Data Table -->
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                <thead class="table-light">
+                    <tr>
+                        <th class="border-0" style="width: 40px;">
+                            <!-- Master checkbox to select or deselect all students -->
+                            <input type="checkbox" id="selectAll" class="form-check-input">
+                        </th>
+                        <th class="border-0">Reg No / Adm No</th>
+                        <th class="border-0">Student Name</th>
+                        <th class="border-0">Father Name</th>
+                        <th class="border-0">Gender</th>
+                        <th class="border-0">Class</th>
+                        <th class="border-0">Fee & Type</th>
+                        <th class="border-0">Contact Info</th>
+                        <th class="border-0">Status</th>
+                        <th class="border-0 text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Loop through each student record in the pagination object -->
+                    {% for student in page_obj %}
+                    <!-- Fetch latest admission record for the student using Django with tag -->
+                    {% with latest_admission=student.admissions.first %}
+                    <tr>
+                        <!-- Individual student selection checkbox -->
+                        <td>
+                            <input type="checkbox" name="selected_students" value="{{ student.id }}" class="form-check-input student-checkbox">
+                        </td>
+                        <!-- Registration number and admission number details -->
+                        <td>
+                            <span class="fw-bold text-dark d-block">{{ student.registration_no|default:"N/A" }}</span>
+                            <span class="text-muted" style="font-size: 10px;">Adm: {{ latest_admission.admission_no|default:"N/A" }}</span>
+                        </td>
+                        <!-- Student full name and B-Form number -->
+                        <td>
+                            <div class="fw-semibold text-dark">{{ student.first_name }} {{ student.last_name }}</div>
+                            <span class="text-muted" style="font-size: 10px;">B-Form: {{ student.b_form_no }}</span>
+                        </td>
+                        <!-- Father name detail -->
+                        <td class="text-muted">{{ student.father_name }}</td>
+                        <!-- Gender badge -->
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ student.gender|default:"N/A" }}</span>
+                        </td>
+                        <!-- Class level badge -->
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ latest_admission.class_level.class_name|default:"Not Assigned" }}</span>
+                        </td>
+                        <!-- Admission fee and admission type badge -->
+                        <td>
+                            <span class="d-block fw-semibold text-dark">Rs {{ latest_admission.admission_fee|default:"0.00" }}</span>
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary" style="font-size: 10px;">{{ latest_admission.admission_type|default:"New" }}</span>
+                        </td>
+                        <!-- Emergency phone and email address -->
+                        <td>
+                            <span class="d-block text-dark">{{ student.emergency_phone }}</span>
+                            <span class="text-muted" style="font-size: 11px;">{{ student.user.email|default:"No Email" }}</span>
+                        </td>
+                        <!-- Registration status badge with dynamic conditional styling -->
+                        <td>
+                            {% if student.registration_status == 'Active' %}
+                                <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1">Active</span>
+                            {% elif student.registration_status == 'Left' %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger fw-bold px-2 py-1">Left</span>
+                            {% else %}
+                                <span class="badge bg-warning bg-opacity-10 text-warning fw-bold px-2 py-1">{{ student.registration_status }}</span>
+                            {% endif %}
+                        </td>
+                        <!-- Action buttons for editing and deleting individual student records -->
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-1">
+                                <a href="{% url 'student_edit' student.id %}" class="btn btn-sm btn-light text-primary border" title="Edit Student">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <a href="{% url 'student_delete' student.id %}" class="btn btn-sm btn-light text-danger border" title="Delete Student" onclick="return confirm('Are you sure you want to delete {{ student.first_name }}?');">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endwith %}
+                    {% empty %}
+                    <!-- Empty state row displayed when no student records match the criteria -->
+                    <tr>
+                        <td colspan="10" class="text-center py-4 text-muted">No student records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+
+    <!-- PAGINATION CONTROLS -->
+    {% if page_obj.has_other_pages %}
+    <nav class="d-flex justify-content-center mt-4">
+        <ul class="pagination pagination-sm mb-0">
+            <!-- Link to previous page with preserved filter query parameters -->
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&status={{ status_filter }}&admission_type={{ admission_type_filter }}&gender={{ gender_filter }}">Previous</a></li>
+            {% endif %}
+            
+            <!-- Current page information display -->
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+
+            <!-- Link to next page with preserved filter query parameters -->
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&status={{ status_filter }}&admission_type={{ admission_type_filter }}&gender={{ gender_filter }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

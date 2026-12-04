@@ -1,0 +1,84 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block for Override Results -->
+{% block title %}Override Results{% endblock %}
+
+{% block content %}
+<!-- MAIN CONTAINER FOR EDIT EXAM MARKS FORM -->
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            
+            <!-- HEADER SECTION WITH TITLE, SUBTITLE CONTEXT, AND BACK NAVIGATION BUTTON -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Edit Exam Marks</h4>
+                    <p class="text-muted mb-0 small">Modifying results for <strong class="text-primary">{{ enrollment.student }}</strong> ({{ term.get_term_name_display }})</p>
+                </div>
+                <!-- Navigation link to go back to the previous oversight page -->
+                <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Oversight
+                </a>
+            </div>
+
+            <!-- EXAM MARKS FORMSET SUBMISSION BLOCK -->
+            <form method="POST">
+                {% csrf_token %}
+                <!-- Render management form fields required for the Django formset -->
+                {{ formset.management_form }}
+                
+                <!-- Display Formset Non-Form Errors if any exist -->
+                {% if formset.non_form_errors %}
+                    <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
+                {% endif %}
+
+                <!-- FORMSET WRAPPER CONTAINING INDIVIDUAL SUBJECT MARK FIELDS -->
+                <div class="django-form-wrapper">
+                    {% for form in formset %}
+                    <div class="row align-items-center g-3 p-3 mb-3 bg-light rounded-3 border">
+                        <!-- Hidden form ID field for tracking existing database records -->
+                        {{ form.id }}
+                        
+                        <!-- Subject Name Column -->
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold text-dark text-uppercase mb-0">
+                                {{ form.instance.subject.subject_name }}
+                            </label>
+                        </div>
+                        
+                        <!-- Obtained Marks Input Column -->
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted mb-1">Obtained Marks</label>
+                            {{ form.obtained_marks }}
+                            <!-- Display validation error message for obtained marks if any -->
+                            {% if form.obtained_marks.errors %}
+                                <div class="text-danger small mt-1">{{ form.obtained_marks.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Total Marks Input Column -->
+                        <div class="col-md-4">
+                            <label class="form-label small text-muted mb-1">Total Marks</label>
+                            {{ form.total_marks }}
+                            <!-- Display validation error message for total marks if any -->
+                            {% if form.total_marks.errors %}
+                                <div class="text-danger small mt-1">{{ form.total_marks.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- FORM ACTION BUTTONS (CANCEL AND SAVE MARKS) -->
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <!-- Cancel button to navigate back without saving changes -->
+                    <a href="javascript:history.back()" class="btn btn-light px-4">Cancel</a>
+                    <!-- Submit button for saving the modified marks -->
+                    <button type="submit" class="btn btn-dark px-4 fw-semibold">Save Marks</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

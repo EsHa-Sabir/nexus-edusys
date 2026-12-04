@@ -1,0 +1,43 @@
+{% extends 'base_teacher.html' %}
+{% load static %}
+
+{% block title %}Exam Terms | Teacher Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="fw-bold text-dark mb-1"><i class="fa-solid fa-file-lines text-primary me-2"></i>Select Exam Term</h4>
+        <p class="text-muted mb-0 small">Choose an academic term to enter or manage student exam marks.</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    {% for term in terms %}
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100 d-flex flex-column justify-content-between">
+            <div>
+                <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold px-2.5 py-1 mb-2" style="font-size: 11px;">
+                    {{ term.academic_year }}
+                </span>
+                <h5 class="fw-bold text-dark mb-1">{{ term.get_term_name_display }}</h5>
+                <p class="text-muted small mb-3">Click below to enter subject-wise marks for this examination term.</p>
+            </div>
+            <div>
+                <!-- Professional Button with Smooth Hover Fill Effect -->
+                <a href="{% url 'teacher_exam_marks_entry' term.id %}" class="btn btn-outline-primary btn-sm w-100 rounded-3 fw-semibold py-2 shadow-sm" style="transition: all 0.25s ease-in-out;" onmouseover="this.style.backgroundColor='#4f46e5'; this.style.color='#ffffff'; this.style.borderColor='#4f46e5';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='#4f46e5'; this.style.borderColor='#4f46e5';">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> Enter Marks
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+            <i class="fa-solid fa-calendar-xmark fs-1 text-muted opacity-50 mb-3 d-block"></i>
+            <h6 class="fw-bold text-dark">No Exam Terms Found</h6>
+            <p class="text-muted small mb-0">Administrator has not created any exam terms yet.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

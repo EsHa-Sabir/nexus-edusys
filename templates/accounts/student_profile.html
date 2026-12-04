@@ -1,0 +1,121 @@
+{% extends 'base_student.html' %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-2">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1 text-dark">Student Profile</h4>
+            <p class="text-muted small mb-0">View your academic identity and update contact details</p>
+        </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-4 justify-content-center">
+            
+            <!-- Left Column: Profile Picture & Registration Summary -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 text-center p-4 h-100">
+                    <div class="position-relative d-inline-block mx-auto mb-3">
+                        {% if request.user.profile_image %}
+                            <img src="{{ request.user.profile_image.url }}" alt="Profile" class="rounded-circle shadow-sm" style="width: 150px; height: 150px; object-fit: cover; border: 4px solid #fff; box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;">
+                        {% else %}
+                            <img src="https://ui-avatars.com/api/?name={{ student.first_name|urlencode }}+{{ student.last_name|urlencode }}&background=4f46e5&color=fff&size=150&bold=true" alt="Profile" class="rounded-circle shadow-sm" style="border: 4px solid #fff; box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;">
+                        {% endif %}
+                    </div>
+
+                    <h5 class="fw-bold mb-1 text-dark">{{ student.first_name }} {{ student.last_name }}</h5>
+                    <p class="text-muted small mb-1">{{ request.user.email }}</p>
+                    <p class="text-primary fw-semibold small mb-2">Reg #: {{ student.registration_no }}</p>
+
+                    <div class="mb-3">
+                        <span class="badge bg-success bg-opacity-10 text-success px-3 py-1 rounded-pill fw-semibold border border-success border-opacity-25">
+                            {{ student.get_registration_status_display }}
+                        </span>
+                    </div>
+                    <hr class="my-3 opacity-25">
+
+                    <div class="mb-4 text-start">
+                        <label class="form-label small fw-semibold text-dark">Change Image</label>
+                        {{ user_form.profile_image }}
+                        <div class="form-text small">Max size: 2MB. Leave empty to keep current.</div>
+                    </div>
+
+                    {% if request.user.profile_image %}
+                        <button type="submit" name="remove_photo" class="btn btn-outline-danger btn-sm rounded-3 py-2 fw-semibold w-100" formnovalidate onclick="return confirm('Are you sure you want to delete your profile picture?');">
+                            <i class="fa-solid fa-trash-can me-1"></i> Remove Current Image
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Column: Academic Info & Editable Contact Form -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h6 class="fw-bold mb-4 text-primary border-bottom pb-2" style="color: var(--theme-primary, #4f46e5) !important;">Student Information</h6>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">First Name</label>
+                            <input type="text" class="form-control bg-light" value="{{ student.first_name }}" disabled>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">Last Name</label>
+                            <input type="text" class="form-control bg-light" value="{{ student.last_name }}" disabled>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">Father Name</label>
+                            <input type="text" class="form-control bg-light" value="{{ student.father_name }}" disabled>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">Date of Birth</label>
+                            <input type="text" class="form-control bg-light" value="{{ student.date_of_birth|date:'d M, Y' }}" disabled>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">B-Form / CNIC</label>
+                            <input type="text" class="form-control bg-light" value="{{ student.b_form_no }}" disabled>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">Current Class & Roll No</label>
+                            <input type="text" class="form-control bg-light" value="{% if active_enrollment %}{{ active_enrollment.class_section }} (Roll #{{ active_enrollment.roll_no|default:'N/A' }}){% else %}Not Enrolled{% endif %}" disabled>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">Emergency Phone</label>
+                            {{ student_form.emergency_phone }}
+                            {% if student_form.emergency_phone.errors %}<div class="text-danger small mt-1">{{ student_form.emergency_phone.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-dark">Home Phone</label>
+                            {{ student_form.home_phone }}
+                            {% if student_form.home_phone.errors %}<div class="text-danger small mt-1">{{ student_form.home_phone.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold text-dark">Residential Address</label>
+                            {{ student_form.address }}
+                            {% if student_form.address.errors %}<div class="text-danger small mt-1">{{ student_form.address.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-4 text-end">
+                        <button type="submit" class="btn px-4 py-2 rounded-3 fw-semibold shadow-sm text-white" style="background-color: var(--theme-primary, #4f46e5); border-color: var(--theme-primary, #4f46e5);">
+                            <i class="fa-solid fa-check me-1"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+{% endblock %}

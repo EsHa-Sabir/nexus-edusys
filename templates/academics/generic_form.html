@@ -1,0 +1,55 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block for Form Management -->
+{% block title %}{{ title|default:"Form" }}{% endblock %}
+
+{% block content %}
+<!-- FORM WRAPPER CONTAINER SECTION -->
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- FORM CARD CONTAINER -->
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <!-- FORM HEADER SECTION WITH TITLE AND BACK BUTTON -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h4 class="fw-bold text-dark mb-0">{{ title|default:"Manage Record" }}</h4>
+                <a href="{{ cancel_url|default:'javascript:history.back()' }}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+
+            <!-- DYNAMIC FORM ELEMENT -->
+            <form method="POST" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+                {% csrf_token %}
+                
+                <!-- FORM FIELDS CONTAINER -->
+                <div class="row g-3">
+                    <!-- Loop Through Each Field in the Form -->
+                    {% for field in form %}
+                    <div class="col-12">
+                        <!-- Field Label -->
+                        <label class="form-label small fw-semibold">{{ field.label }}</label>
+                        <!-- Form Field Widget Input -->
+                        {{ field }}
+                        <!-- Field Help Text If Available -->
+                        {% if field.help_text %}
+                            <div class="form-text text-muted small">{{ field.help_text }}</div>
+                        {% endif %}
+                        <!-- Field Error Messages If Any -->
+                        {% for error in field.errors %}
+                            <div class="text-danger mt-1 small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- FORM ACTION BUTTONS (CANCEL AND SUBMIT) -->
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a href="{{ cancel_url|default:'javascript:history.back()' }}" class="btn btn-light px-4">Cancel</a>
+                    <button type="submit" class="btn btn-dark px-4 fw-semibold">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

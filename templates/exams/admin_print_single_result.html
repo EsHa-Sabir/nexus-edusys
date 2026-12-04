@@ -1,0 +1,119 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result Card - {{ enrollment.student.first_name }} | Nexus EduSys</title>
+    
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Global Custom Stylesheet with Version Query Parameter -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=12.0">
+</head>
+<body class="bg-light">
+
+    <!-- Control Bar Section (Hidden on Print Mode using 'no-print' class) -->
+    <div class="text-center my-4 no-print">
+        <!-- Print button to trigger browser print dialog -->
+        <button onclick="window.print()" class="btn btn-theme px-4 py-2 shadow-sm me-2">
+            <i class="fa-solid fa-print me-2"></i> Print Result Card
+        </button>
+        <!-- Close button to close the current window/tab -->
+        <button onclick="window.close()" class="btn btn-outline-secondary px-4 py-2 fw-semibold">
+            Close
+        </button>
+    </div>
+
+    <!-- MAIN RESULT CARD CONTAINER -->
+    <div class="report-card-container">
+        
+        <!-- School Header Section -->
+        <div class="school-header">
+            <h1>NEXUS EDUSYS</h1>
+            <h5 class="text-uppercase text-muted fw-bold mt-1 tracking-wide">Student Progress Report</h5>
+            <p class="mb-0 text-secondary small fw-semibold">
+                {{ term.get_term_name_display }} &bull; Academic Year: {{ term.academic_year }}
+            </p>
+        </div>
+
+        <!-- Student Meta Details Box -->
+        <div class="student-info-box">
+            <div class="row g-3">
+                <!-- Left Column: Student Name and Roll Number -->
+                <div class="col-6">
+                    <p class="mb-2"><strong>Student Name:</strong> <span class="ms-2 text-uppercase fw-semibold">{{ enrollment.student }}</span></p>
+                    <p class="mb-0"><strong>Roll Number:</strong> <span class="ms-2 fw-semibold">{{ enrollment.roll_no }}</span></p>
+                </div>
+                <!-- Right Column: Class, Section, and Date of Issue -->
+                <div class="col-6 text-end">
+                    <p class="mb-2"><strong>Class & Section:</strong> <span class="ms-2 fw-semibold">{{ enrollment.class_section.class_level.class_name }} - {{ enrollment.class_section.section.section_name }}</span></p>
+                    <p class="mb-0"><strong>Date of Issue:</strong> <span class="ms-2">{% now "d M Y" %}</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subject Wise Marks Table Section -->
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered table-custom-result mb-0">
+                <thead>
+                    <tr>
+                        <th>Subject Name</th>
+                        <th>Total Marks</th>
+                        <th>Obtained Marks</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Loop through each subject result record for the student -->
+                    {% for res in subject_results %}
+                    <tr>
+                        <td>{{ res.subject.subject_name }}</td>
+                        <td>{{ res.total_marks|floatformat:0 }}</td>
+                        <td class="fw-bold text-dark">{{ res.obtained_marks|floatformat:0 }}</td>
+                        <td>
+                            <!-- Grade badge display -->
+                            <span class="badge bg-dark rounded-pill px-3 py-1">{{ res.grade }}</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <!-- Empty state row displayed if no exam records exist -->
+                    <tr>
+                        <td colspan="4" class="text-center text-danger py-4">No exam records found for this student.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Summary Statistics Section -->
+        <div class="summary-box-result row text-center mx-0 align-items-center">
+            <!-- Total Marks Column -->
+            <div class="col-4 border-end border-indigo border-opacity-25 py-1">
+                <span class="text-muted d-block small fw-bold text-uppercase">Total Marks</span>
+                <span class="fs-4 fw-bold text-dark">{{ total_marks_all|floatformat:0 }}</span>
+            </div>
+            <!-- Obtained Marks Column -->
+            <div class="col-4 border-end border-indigo border-opacity-25 py-1">
+                <span class="text-muted d-block small fw-bold text-uppercase">Obtained Marks</span>
+                <span class="fs-4 fw-bold text-dark">{{ obtained_marks_all|floatformat:0 }}</span>
+            </div>
+            <!-- Overall Score Percentage Column -->
+            <div class="col-4 py-1">
+                <span class="text-muted d-block small fw-bold text-uppercase">Overall Score</span>
+                <span class="fs-4 fw-bold text-success">{{ percentage }}%</span>
+            </div>
+        </div>
+
+        <!-- Signature Section for Approvals -->
+        <div class="signature-section">
+            <div class="signature-line">Class Teacher Signature</div>
+            <div class="signature-line">Principal Signature</div>
+        </div>
+
+    </div>
+
+</body>
+</html>

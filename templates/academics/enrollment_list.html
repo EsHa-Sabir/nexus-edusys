@@ -1,0 +1,152 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block for Enrollments Management -->
+{% block title %}Enrollments Management{% endblock %}
+
+{% block content %}
+<!-- PAGE HEADER SECTION WITH TITLE, SUBTITLE, AND ACTION BUTTONS -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">Student Enrollments</h4>
+        <p class="text-muted mb-0 small">Manage student roll numbers, academic sessions, and enrollment status.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <!-- Bulk Delete Button (Hidden by default until checkboxes are selected) -->
+        <button type="submit" form="bulkDeleteForm" id="bulkDeleteBtn" class="btn btn-outline-danger fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm d-none" onclick="return confirm('Are you sure you want to delete selected records?');">
+            <i class="fa-solid fa-trash me-2"></i> Delete Selected
+        </button>
+        <!-- Enroll Student Navigation Link Button -->
+        <a href="{% url 'enrollment_create' %}" class="btn fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm text-white" style="background-color: #4f46e5;">
+            <i class="fa-solid fa-user-plus me-2"></i> Enroll Student
+        </a>
+    </div>
+</div>
+
+<!-- SEARCH AND FILTERS BAR CONTAINER CARD -->
+<div class="card border-0 shadow-sm rounded-4 mb-4 p-3">
+    <form method="GET" action="" class="row g-3 align-items-center">
+        <!-- Search Input Field -->
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" name="q" value="{{ search_query|default:'' }}" class="form-control border-start-0 ps-0" placeholder="Search student name, roll number...">
+            </div>
+        </div>
+        
+        <!-- Academic Year Filter Dropdown -->
+        <div class="col-md-3">
+            <select name="year" class="form-select">
+                <option value="">All Academic Years</option>
+                {% for year in academic_years %}
+                    <option value="{{ year.id }}" {% if request.GET.year == year.id|stringformat:"i" %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Enrollment Status Filter Dropdown -->
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Filter Action Buttons (Submit Filter & Reset) -->
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-dark w-100 fw-semibold">Filter</button>
+            <a href="{% url 'enrollment_list' %}" class="btn btn-outline-secondary" title="Reset"><i class="fa-solid fa-rotate-right"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- DATA TABLE CONTAINER CARD FOR ENROLLMENTS LIST -->
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <!-- Bulk Delete Form Wrapper -->
+    <form id="bulkDeleteForm" method="POST" action="">
+        {% csrf_token %}
+        <input type="hidden" name="bulk_delete" value="1">
+        
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                <thead class="table-light">
+                    <tr>
+                        <!-- Select All Checkbox Column -->
+                        <th class="border-0" style="width: 40px;">
+                            <input type="checkbox" id="selectAll" class="form-check-input">
+                        </th>
+                        <!-- Table Headers -->
+                        <th class="border-0">Student Name</th>
+                        <th class="border-0">Roll No</th>
+                        <th class="border-0">Class & Section</th>
+                        <th class="border-0">Academic Year</th>
+                        <th class="border-0">Status</th>
+                        <th class="border-0 text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Loop Through Each Enrollment Object in Pagination Page -->
+                    {% for en in page_obj %}
+                    <tr>
+                        <!-- Row Checkbox Selection -->
+                        <td>
+                            <input type="checkbox" name="selected_ids" value="{{ en.id }}" class="form-check-input row-checkbox">
+                        </td>
+                        <!-- Student Name Display Cell -->
+                        <td class="fw-semibold text-dark">{{ en.student }}</td>
+                        <!-- Roll Number Display Badge Cell -->
+                        <td><span class="badge bg-light text-dark border">{{ en.roll_no|default:"N/A" }}</span></td>
+                        <!-- Class and Section Display Cell -->
+                        <td>{{ en.class_section }}</td>
+                        <!-- Academic Year Display Cell -->
+                        <td>{{ en.academic_year }}</td>
+                        <!-- Status Badge Display Cell -->
+                        <td>
+                            <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1">{{ en.enrollment_status|default:"Active" }}</span>
+                        </td>
+                        <!-- Action Buttons Cell (Edit and Delete) -->
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-1">
+                                <a href="{% url 'enrollment_update' en.id %}" class="btn btn-sm btn-light text-primary border" title="Edit">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <a href="{% url 'enrollment_delete' en.id %}" class="btn btn-sm btn-light text-danger border" title="Delete" onclick="return confirm('Are you sure?');">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <!-- Empty State Row when No Enrollment Records Found -->
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No enrollment records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+
+    <!-- PAGINATION NAVIGATION CONTROLS -->
+    {% if page_obj.has_other_pages %}
+    <nav class="d-flex justify-content-center mt-4">
+        <ul class="pagination pagination-sm mb-0">
+            <!-- Previous Page Link -->
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query|default:'' }}&year={{ request.GET.year|default:'' }}&status={{ request.GET.status|default:'' }}">Previous</a></li>
+            {% endif %}
+            
+            <!-- Current Page Indicator Status -->
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+
+            <!-- Next Page Link -->
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query|default:'' }}&year={{ request.GET.year|default:'' }}&status={{ request.GET.status|default:'' }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

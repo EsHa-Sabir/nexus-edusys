@@ -1,0 +1,137 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block for Subject Allocations Management -->
+{% block title %}Subject Allocations{% endblock %}
+
+{% block content %}
+<!-- PAGE HEADER SECTION WITH TITLE, SUBTITLE, AND ACTION BUTTONS -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">Subject Allocations</h4>
+        <p class="text-muted mb-0 small">Assign subjects and teachers to class sections.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <!-- Bulk Delete Button (Hidden by default until checkboxes are selected) -->
+        <button type="submit" form="bulkDeleteForm" id="bulkDeleteBtn" class="btn btn-outline-danger fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm d-none" onclick="return confirm('Are you sure?');">
+            <i class="fa-solid fa-trash me-2"></i> Delete Selected
+        </button>
+        <!-- Allocate Subject Navigation Link Button -->
+        <a href="{% url 'subject_allocation_create' %}" class="btn fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm text-white" style="background-color: #4f46e5;">
+            <i class="fa-solid fa-plus me-2"></i> Allocate Subject
+        </a>
+    </div>
+</div>
+
+<!-- SEARCH BAR CONTROLS CARD CONTAINER -->
+<div class="card border-0 shadow-sm rounded-4 mb-4 p-3">
+    <form method="GET" action="" class="row g-2 align-items-center">
+        <!-- Search Input Field Container -->
+        <div class="col-md-10">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" name="q" value="{{ search_query|default:'' }}" class="form-control border-start-0 ps-0" placeholder="Search...">
+            </div>
+        </div>
+        <!-- Search Submit and Clear Buttons -->
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-dark w-100 fw-semibold">
+                <i class="fa-solid fa-magnifying-glass me-1"></i> Search
+            </button>
+            {% if search_query %}
+                <a href="{% url 'class_section_list' %}" class="btn btn-outline-secondary" title="Clear Search">
+                    <i class="fa-solid fa-xmark"></i>
+                </a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- DATA TABLE CONTAINER CARD FOR SUBJECT ALLOCATIONS LIST -->
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <!-- Bulk Delete Form Wrapper -->
+    <form id="bulkDeleteForm" method="POST" action="">
+        {% csrf_token %}
+        <input type="hidden" name="bulk_delete" value="1">
+        
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                <thead class="table-light">
+                    <tr>
+                        <!-- Select All Checkbox Column -->
+                        <th class="border-0" style="width: 40px;">
+                            <input type="checkbox" id="selectAll" class="form-check-input">
+                        </th>
+                        <!-- Table Headers -->
+                        <th class="border-0">Class Section</th>
+                        <th class="border-0">Subject</th>
+                        <th class="border-0">Assigned Teacher</th>
+                        <th class="border-0 text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Loop Through Each Subject Allocation Object in Pagination Page -->
+                    {% for sa in page_obj %}
+                    <tr>
+                        <!-- Row Checkbox Selection -->
+                        <td>
+                            <input type="checkbox" name="selected_ids" value="{{ sa.id }}" class="form-check-input row-checkbox">
+                        </td>
+                        <!-- Class Section Name Display Cell -->
+                        <td class="fw-semibold text-dark">{{ sa.class_section }}</td>
+                        <!-- Subject Badge Display Cell -->
+                        <td><span class="badge bg-light text-dark border">{{ sa.subject }}</span></td>
+                        <!-- Assigned Teacher Name or Unassigned Status Display Cell -->
+                        <td>
+                            {% if sa.teacher %}
+                                <span class="fw-semibold text-dark">{{ sa.teacher }}</span>
+                            {% else %}
+                                <span class="text-muted">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <!-- Action Buttons Cell (Edit and Delete) -->
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-1">
+                                <a href="{% url 'subject_allocation_update' sa.id %}" class="btn btn-sm btn-light text-primary border" title="Edit">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <a href="{% url 'subject_allocation_delete' sa.id %}" class="btn btn-sm btn-light text-danger border" title="Delete" onclick="return confirm('Are you sure?');">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <!-- Empty State Row when No Subject Allocation Records Found -->
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No subject allocation records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+
+    <!-- PAGINATION NAVIGATION CONTROLS -->
+    {% if page_obj.has_other_pages %}
+    <nav class="d-flex justify-content-center mt-4">
+        <ul class="pagination pagination-sm mb-0">
+            <!-- Previous Page Link -->
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_query|default:'' }}">Previous</a></li>
+            {% endif %}
+            
+            <!-- Current Page Indicator Status -->
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+
+            <!-- Next Page Link -->
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_query|default:'' }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

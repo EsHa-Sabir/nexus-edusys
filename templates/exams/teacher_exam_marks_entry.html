@@ -1,0 +1,155 @@
+{% extends 'base_teacher.html' %}
+{% load static %}
+
+{% block title %}Enter Exam Marks | Teacher Portal{% endblock %}
+
+{% block content %}
+<!-- PAGE TOP TITLE HEADER -->
+<div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">
+            <i class="fa-solid fa-pen-to-square text-primary me-2"></i>Exam Marks Entry
+        </h4>
+        <p class="text-muted small mb-0">
+            Term: <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-2 py-1">{{ term.get_term_name_display }}</span> &bull; Session: <strong>{{ term.academic_year }}</strong>
+        </p>
+    </div>
+    <a href="{% url 'teacher_exam_terms' %}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+        <i class="fa-solid fa-arrow-left me-1.5"></i> Back to Terms
+    </a>
+</div>
+
+{% if term.is_locked %}
+<!-- LOCKED TERM ALERT BANNER -->
+<div class="alert alert-danger border-0 shadow-sm rounded-4 p-3 mb-4 d-flex align-items-center gap-3 bg-white border-start border-4 border-danger">
+    <i class="fa-solid fa-lock fs-4 text-danger"></i>
+    <div>
+        <h6 class="fw-bold text-danger mb-0">Term Locked & Result Announced</h6>
+        <small class="text-muted">Administration has locked this exam term. Marks cannot be modified.</small>
+    </div>
+</div>
+{% endif %}
+
+<!-- CLEAN COMPACT SELECTION BAR -->
+<div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+    <form method="GET" class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <!-- LEFT SIDE: SELECT DROPDOWN -->
+        <div class="d-flex align-items-center gap-3 flex-grow-1" style="max-width: 650px;">
+            <label class="form-label text-dark fw-bold small mb-0 text-nowrap">
+                Select Allocation:
+            </label>
+            <div class="input-group">
+                <span class="input-group-text bg-light border-1 border-end-0 text-muted px-3">
+                    <i class="fa-solid fa-layer-group"></i>
+                </span>
+                <select name="alloc_id" class="form-select border-1 border-start-0 bg-light bg-opacity-50 fw-semibold text-dark" style="font-size: 13.5px;" onchange="this.form.submit()">
+                    <option value="">-- Choose Class Subject --</option>
+                    {% for alloc in allocations %}
+                        <option value="{{ alloc.id }}" {% if active_allocation and active_allocation.id == alloc.id %}selected{% endif %}>
+                            {{ alloc.subject.subject_name }} &bull; Class {{ alloc.class_section.class_level.class_name }} - {{ alloc.class_section.section.section_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDE: COMPACT BADGE -->
+        <div class="d-flex align-items-center">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-3 fw-bold small">
+                <i class="fa-solid fa-chalkboard-user me-1.5"></i> Allocated Classes: {{ allocations|length }}
+            </span>
+        </div>
+    </form>
+</div>
+
+{% if active_allocation %}
+<!-- MARKS ENTRY FORM & SPREADSHEET -->
+<form method="POST">
+    {% csrf_token %}
+    <fieldset {% if term.is_locked %}disabled{% endif %}>
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            
+            <!-- TABLE TOP HEADER BAR -->
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                <div>
+                    <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-book-open text-primary me-2"></i>{{ active_allocation.subject.subject_name }}</h6>
+                    <small class="text-muted">Class Section: <strong class="text-dark">{{ active_allocation.class_section.class_level.class_name }} - {{ active_allocation.class_section.section.section_name }}</strong></small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted small fw-semibold">Default Total Marks:</span>
+                    <input type="number" name="total_marks" id="default_total_marks" class="form-control form-control-sm text-center fw-bold border-2" value="{% if students_data and students_data.0.result %}{{ students_data.0.result.total_marks|floatformat:0 }}{% else %}100{% endif %}" step="1" style="width: 80px;">
+                </div>
+            </div>
+
+            <!-- MARKS SPREADSHEET TABLE (Styled exactly like teacher_list.html) -->
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="border-0" style="width: 90px;">Roll #</th>
+                            <th class="border-0">Student Name</th>
+                            <th class="border-0" style="width: 150px;">Attendance Status</th>
+                            <th class="border-0" style="width: 150px;">Obtained Marks</th>
+                            <th class="border-0 text-center" style="width: 100px;">Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in students_data %}
+                        <tr>
+                            <td class="font-monospace fw-semibold text-muted">
+                                #{{ item.enrollment.roll_no|default:"N/A" }}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="avatar-sm rounded-circle bg-primary bg-opacity-10 text-primary fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 30px; height: 30px; font-size: 12px;">
+                                        {{ item.enrollment.student.first_name|slice:":1" }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold text-dark">{{ item.enrollment.student.first_name }} {{ item.enrollment.student.last_name }}</div>
+                                        <small class="text-muted font-monospace" style="font-size: 10px;">Reg: {{ item.enrollment.student.registration_no }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <select name="status_{{ item.enrollment.id }}" class="form-select form-select-sm fw-medium shadow-none" style="font-size: 0.85rem;">
+                                    <option value="PRESENT" {% if not item.result or item.result.result_status == 'PRESENT' %}selected{% endif %}>Present</option>
+                                    <option value="ABSENT" {% if item.result and item.result.result_status == 'ABSENT' %}selected{% endif %}>Absent</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number" step="0.01" name="marks_{{ item.enrollment.id }}" class="form-control form-control-sm fw-bold text-dark shadow-none" value="{{ item.result.obtained_marks|default:'0' }}" required style="font-size: 0.85rem;">
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-2.5 py-1" style="font-size: 11px; min-width: 36px;">
+                                    {{ item.result.grade|default:"-" }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                No active students found enrolled in this section.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- SAVE BUTTON BAR -->
+            {% if not term.is_locked and students_data %}
+            <div class="d-flex align-items-center justify-content-between pt-3 mt-3 border-top">
+                <span class="text-muted small">
+                    <i class="fa-solid fa-circle-check text-success me-1"></i> Verify student marks before saving. Grades will update automatically.
+                </span>
+                <button type="submit" class="btn btn-theme px-4 py-2 rounded-3 fw-semibold shadow-sm text-sm text-white" style="background-color: var(--theme-primary, #4f46e5);" onmouseover="this.style.backgroundColor='#4338ca';" onmouseout="this.style.backgroundColor='#4f46e5';">
+                    <i class="fa-solid fa-floppy-disk me-1.5"></i> Save Student Marks
+                </button>
+            </div>
+            {% endif %}
+
+        </div>
+    </fieldset>
+</form>
+{% endif %}
+{% endblock %}

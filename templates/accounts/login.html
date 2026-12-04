@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+<!-- Page Title Block for Sign In / Authentication Page -->
+{% block title %}Sign In - Nexus EduSys{% endblock %}
+
+{% block content %}
+<!-- MAIN CONTAINER FLUID FOR LOGIN SCREEN LAYOUT -->
+<div class="container-fluid p-0 m-0">
+    <div class="row g-0 vh-100">
+        
+        <!-- LEFT PANEL (Theme Dark Mode Display with Branding and Features) -->
+        <div class="col-lg-5 theme-left-panel d-none d-lg-flex flex-column justify-content-center px-5">
+            <!-- Brand Logo Box Container -->
+            <div class="brand-logo-box text-white align-items-center mb-5" style="width: max-content;">
+                <i class="fa-solid fa-layer-group fs-4 me-2"></i>
+                <span class="fs-5 fw-bold tracking-wide">Nexus EduSys</span>
+            </div>
+            
+            <!-- Headline Title for System Value Proposition -->
+            <h1 class="display-5 fw-bolder text-white mb-4" style="line-height: 1.2;">
+                Smart Management <br> for Modern Schools.
+            </h1>
+            <!-- Subtitle Description for Platform Capabilities -->
+            <p class="fs-5 text-white-50 fw-light mb-5" style="max-width: 90%;">
+                A unified, professional platform to manage admissions, staff, and student progress seamlessly.
+            </p>
+
+            <!-- Feature Bullet Points List Section -->
+            <div class="mt-2 border-top border-secondary pt-4">
+                <div class="d-flex align-items-center text-white-50 small mb-3">
+                    <i class="fa-solid fa-check-circle text-success me-2 fs-5"></i> Real-time Analytics Dashboard
+                </div>
+                <div class="d-flex align-items-center text-white-50 small mb-3">
+                    <i class="fa-solid fa-check-circle text-success me-2 fs-5"></i> Role-based Access Control
+                </div>
+                <div class="d-flex align-items-center text-white-50 small">
+                    <i class="fa-solid fa-check-circle text-success me-2 fs-5"></i> Cloud Secure Infrastructure
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL (Authentication Login Form Container) -->
+        <div class="col-lg-7 d-flex align-items-center justify-content-center bg-white">
+            <div class="w-100 px-4" style="max-width: 450px;">
+                
+                <!-- Mobile Logo Header (Visible only on small devices) -->
+                <div class="d-block d-lg-none text-center mb-5">
+                    <i class="fa-solid fa-layer-group mb-2" style="font-size: 3rem; color: var(--theme-primary);"></i>
+                    <h2 class="fw-bold" style="color: var(--theme-text-main);">Nexus EduSys</h2>
+                </div>
+
+                <!-- Form Heading and Welcome Message Section -->
+                <div class="mb-5">
+                    <h2 class="fw-bold mb-2" style="color: var(--theme-text-main);">Welcome Back</h2>
+                    <p style="color: var(--theme-text-muted);">Sign in to access your administrative dashboard.</p>
+                </div>
+
+                <!-- Error Messages Alert Block -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-danger py-3 px-3 small rounded-3 d-flex align-items-center border-0 bg-danger bg-opacity-10 text-danger fw-medium">
+                            <i class="fa-solid fa-circle-exclamation me-2 fs-5"></i> {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Login Form Wrapper Component -->
+                <form method="POST" class="django-form-wrapper">
+                    {% csrf_token %}
+                    
+                    <!-- Email Field Input Container -->
+                    <div class="mb-4">
+                        <label class="fw-semibold small mb-2" style="color: var(--theme-text-main);">Email Address</label>
+                        {{ form.email }}
+                    </div>
+
+                    <!-- Password Field Input Container with Forgot Password Link -->
+                    <div class="mb-5">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="fw-semibold small mb-0" style="color: var(--theme-text-main);">Password</label>
+                            <a href="{% url 'password_reset' %}" class="small text-decoration-none fw-bold" style="color: var(--theme-primary);">Forgot password?</a>
+                        </div>
+                        <div class="password-container">
+                            {{ form.password }}
+                            <i class="fa-regular fa-eye" id="togglePassword"></i>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button for Sign In Action -->
+                    <button type="submit" class="btn-theme w-100 shadow-sm">
+                        Sign In <i class="fa-solid fa-arrow-right-to-bracket ms-2"></i>
+                    </button>
+                </form>
+                
+                <!-- Security Trust Footer Indicator Section -->
+                <div class="text-center mt-5 pt-4">
+                    <p class="small mb-0" style="color: var(--theme-text-muted);">
+                        <i class="fa-solid fa-shield-halved me-1 text-success"></i> Enterprise Grade Security
+                    </p>
+                </div>
+
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base_teacher.html' %}
+{% load static %}
+
+{% block title %}Evaluate Quiz & Marks | {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Student Marks Ledger: {{ quiz.title }}</h4>
+                    <p class="text-muted mb-0 small">Review student submissions, paper uploads, or override scores.</p>
+                </div>
+                <a href="{% url 'teacher_quizzes' %}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Quizzes
+                </a>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="border-0">Roll #</th>
+                                <th class="border-0">Student Full Name</th>
+                                <th class="border-0">Submission Status</th>
+                                <th class="border-0">Uploaded Paper</th>
+                                <th class="border-0 text-end" style="width: 200px;">Obtained Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in students_data %}
+                            <tr>
+                                <td class="font-monospace fw-semibold text-muted">
+                                    #{{ item.enrollment.roll_no|default:"N/A" }}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark">{{ item.enrollment.student.first_name }} {{ item.enrollment.student.last_name }}</div>
+                                    <small class="text-muted font-monospace" style="font-size: 10px;">Reg: {{ item.enrollment.student.registration_no }}</small>
+                                </td>
+                                <td>
+                                    {% if item.attempt and item.attempt.is_submitted %}
+                                        <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2.5 py-1">Submitted</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary fw-bold px-2.5 py-1">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.attempt and item.attempt.submission_file %}
+                                        <a href="{{ item.attempt.submission_file.url }}" target="_blank" class="btn btn-sm btn-outline-dark py-1 px-2">
+                                            <i class="fa-solid fa-file-arrow-down me-1"></i> View Paper
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted small">No file attached</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <input type="number" step="0.01" name="marks_{{ item.enrollment.id }}" class="form-control form-control-sm text-end fw-bold ms-auto" value="{{ item.attempt.obtained_marks|default:'' }}" placeholder="Max: {{ quiz.total_marks }}" style="max-width: 140px;">
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    No active students found for this target class or study group.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-dark px-4 fw-semibold shadow-sm">
+                        <i class="fa-solid fa-floppy-disk me-1.5"></i> Save & Publish Marks
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

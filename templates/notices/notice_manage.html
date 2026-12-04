@@ -1,0 +1,182 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block for Notice and Announcement Board -->
+{% block title %}Notice & Announcement Board{% endblock %}
+
+{% block content %}
+<!-- HEADER BANNER SECTION WITH TITLE, SUBTITLE, AND SEND NEW NOTICE BUTTON -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">Notice & Announcement Board</h4>
+        <p class="text-muted mb-0 small">Send announcements to teachers, students, classes, or specific individuals.</p>
+    </div>
+    <!-- Button to trigger the send new notice modal dialog -->
+    <button class="btn btn-theme fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm text-white" style="background-color: var(--theme-primary, #4f46e5);" data-bs-toggle="modal" data-bs-target="#sendNoticeModal">
+        <i class="fa-solid fa-paper-plane me-2"></i> Send New Notice
+    </button>
+</div>
+
+<!-- NOTICE LIST TABLE SECTION DISPLAYING EXISTING NOTICES AND ANNOUNCEMENTS -->
+<div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem;">
+            <thead class="table-light">
+                <tr>
+                    <th class="border-0">Title</th>
+                    <th class="border-0">Target Audience</th>
+                    <th class="border-0">Priority</th>
+                    <th class="border-0">Date Sent</th>
+                    <th class="border-0 text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Loop through each notice record available in the notices context -->
+                {% for notice in notices %}
+                <tr>
+                    <!-- Notice title and truncated message body -->
+                    <td>
+                        <div class="fw-bold text-dark">{{ notice.title }}</div>
+                        <small class="text-muted text-truncate d-block" style="max-width: 300px;">{{ notice.message }}</small>
+                    </td>
+                    <!-- Target audience distribution badges -->
+                   <td>
+    {% with dists=notice.distributions.all %}
+        {% if dists|length > 1 %}
+            <span class="badge bg-primary bg-opacity-10 text-primary border fw-semibold px-2 py-1">
+                <i class="fa-solid fa-layer-group me-1"></i> Multiple Class Sections
+            </span>
+        {% else %}
+            {% for dist in dists %}
+                <span class="badge bg-secondary bg-opacity-10 text-dark border px-2.5 py-1 me-1 mb-1 fw-semibold" style="font-size: 11.5px;">
+                    <i class="fa-solid fa-tag me-1 text-indigo"></i>{{ dist.get_target_display_name }}
+                </span>
+            {% empty %}
+                <span class="badge bg-light text-muted">No Target</span>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</td>
+                    <!-- Priority level badge with conditional styling -->
+                    <td>
+                        {% if notice.priority == 'High' %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger fw-bold">High</span>
+                        {% elif notice.priority == 'Normal' %}
+                            <span class="badge bg-info bg-opacity-10 text-info fw-bold">Normal</span>
+                        {% else %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary fw-bold">Low</span>
+                        {% endif %}
+                    </td>
+                    <!-- Creation date and timestamp -->
+                    <td class="text-muted small">{{ notice.created_at|date:"d M Y, h:i A" }}</td>
+                    <!-- Action buttons for editing and deleting individual notices -->
+                    <td class="text-end">
+                        <a href="{% url 'notice_edit' notice.id %}" class="btn btn-sm btn-light border text-primary me-1" title="Edit">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </a>
+                        <form action="{% url 'notice_delete' notice.id %}" method="POST" class="d-inline" onsubmit="return confirm('do you want to delete this notice');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-light border text-danger" title="Delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <!-- Empty state row shown when no notices are found -->
+                <tr>
+                    <td colspan="5" class="text-center py-4 text-muted">No notices found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- CREATE NOTICE MODAL DIALOG CONTAINER -->
+<div class="modal fade" id="sendNoticeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="fw-bold text-dark">Send New Announcement / Notice</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <!-- Notice title input field -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Notice Title</label>
+                        {{ form.title }}
+                    </div>
+                    <!-- Row for priority level and target audience selection fields -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Priority Level</label>
+                            {{ form.priority }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Target Audience</label>
+                            {{ form.target_type }}
+                        </div>
+                    </div>
+
+                    <!-- HIDDEN ORIGINAL ID FIELD FOR TARGET IDENTIFICATION -->
+                    <div class="d-none">
+                        {{ form.target_id }}
+                    </div>
+
+                    <!-- DYNAMIC DROPDOWNS CONTAINER FOR SPECIFIC TARGET SELECTIONS -->
+                    <div id="dynamic_dropdowns_container" class="mb-3 d-none">
+                        <label class="form-label fw-semibold small">Select Specific Target</label>
+                        
+                        <!-- Class selection dropdown -->
+                        <select id="class_dropdown" class="form-select target-dropdown d-none">
+                            <option value="">Select Class...</option>
+                            {% for cls in classes %}
+                                <option value="{{ cls.id }}">{{ cls.class_name }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <!-- Section selection dropdown -->
+                        <select id="section_dropdown" class="form-select target-dropdown d-none">
+                            <option value="">Select Class Section...</option>
+                            {% for sec in sections %}
+                                <option value="{{ sec.id }}">{{ sec.class_level.class_name }} - {{ sec.section.section_name }}</option>
+                            {% endfor %}
+                        </select>
+
+                        <!-- Teacher selection dropdown -->
+                        <select id="teacher_dropdown" class="form-select target-dropdown d-none">
+                            <option value="">Select Teacher...</option>
+                            {% for teacher in teachers %}
+                                <option value="{{ teacher.user.id }}">{{ teacher.first_name }} {{ teacher.last_name }} ({{ teacher.designation }})</option>
+                            {% endfor %}
+                        </select>
+
+                        <!-- Student selection dropdown -->
+                        <select id="student_dropdown" class="form-select target-dropdown d-none">
+                            <option value="">Select Student...</option>
+                            {% for student in students %}
+                                <option value="{{ student.user.id }}">{{ student.first_name }} {{ student.last_name }} ({{ student.registration_no }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Notice message body input field -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Message</label>
+                        {{ form.message }}
+                    </div>
+                </div>
+                <!-- Modal footer with cancel and submit action buttons -->
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light px-4 rounded-3" data-bs-dismiss="modal">Cancel</button>
+                    <!-- Submit button for sending the notice -->
+                    <button type="submit" class="btn btn-dark px-4 rounded-3 fw-semibold">Send Notice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

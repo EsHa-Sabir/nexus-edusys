@@ -1,0 +1,83 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block dynamically generated using action context variable -->
+{% block title %}{{ action }} Exam Term{% endblock %}
+
+{% block content %}
+<!-- MAIN CONTAINER FOR EXAM TERM FORM -->
+<div class="row justify-content-center">
+    <!-- Reduced column width because there are fields -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            <!-- HEADER SECTION WITH DYNAMIC TITLE AND BACK NAVIGATION BUTTON -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h4 class="fw-bold text-dark mb-0">{{ action }} Exam Term</h4>
+                <a href="{% url 'exam_term_list' %}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+
+            <!-- ERROR MESSAGES ALERT BLOCK -->
+            {% if form.errors %}
+            <div class="alert alert-danger p-2 small">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <!-- EXAM TERM FORM SUBMISSION BLOCK -->
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <!-- Term Name Input Field -->
+                    <div class="col-md-12">
+                        <label class="form-label small fw-semibold">Term Name</label>
+                        {{ form.term_name }}
+                        {% if form.term_name.errors %}
+                        <div class="text-danger small mt-1">{{ form.term_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Academic Year Input Field -->
+                    <div class="col-md-12">
+                        <label class="form-label small fw-semibold">Academic Year</label>
+                        {{ form.academic_year }}
+                        {% if form.academic_year.errors %}
+                        <div class="text-danger small mt-1">{{ form.academic_year.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Modern Sleek Card Box for Lock Status -->
+                    <div class="col-md-12">
+                        <div class="p-3 bg-light rounded-3 border d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="p-2 bg-white rounded-2 shadow-sm text-primary">
+                                    <i class="fa-solid fa-lock fs-5"></i>
+                                </div>
+                                <div>
+                                    <label class="form-label fw-bold text-dark mb-0" style="cursor: pointer;" for="{{ form.is_locked.id_for_label }}">
+                                        Lock Exam Term
+                                    </label>
+                                    <p class="text-muted mb-0" style="font-size: 11.5px;">Prevent teachers from editing marks after result announcement.</p>
+                                </div>
+                            </div>
+                            <div class="form-check form-switch fs-5 m-0">
+                                {{ form.is_locked }}
+                            </div>
+                        </div>
+                        {% if form.is_locked.errors %}
+                        <div class="text-danger small mt-1">{{ form.is_locked.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- FORM ACTION BUTTONS -->
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a href="{% url 'exam_term_list' %}" class="btn btn-light px-4">Cancel</a>
+                    <button type="submit" class="btn btn-dark px-4 fw-semibold">Save Term</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends 'base_student.html' %}
+{% load static %}
+
+{% block title %}Student Workspace | Nexus EduSys{% endblock %}
+
+{% block content %}
+<!-- HEADER BANNER SECTION -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">Student Dashboard</h4>
+        <p class="text-muted mb-0 small">
+            Welcome back, <strong>{{ student.first_name }} {{ student.last_name }}</strong> | Active Session:
+            <span class="badge bg-primary bg-opacity-10 text-primary fw-bold">{{ active_year.year_code|default:"N/A" }}</span>
+            {% if enrollment %}
+                | Class: <strong>{{ enrollment.class_section }}</strong> (Roll #{{ enrollment.roll_no|default:"N/A" }})
+            {% endif %}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="" class="btn btn-theme fw-semibold px-3 py-2 rounded-3 shadow-sm small">
+            <i class="fa-solid fa-square-poll-vertical me-2"></i> View Exam Results
+        </a>
+    </div>
+</div>
+
+{% if enrollment and not is_active_enrollment %}
+<div class="alert alert-warning rounded-4 shadow-sm mb-4" role="alert">
+    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+    Your current enrollment status is <strong>{{ enrollment.get_enrollment_status_display }}</strong>. Please clear pending dues or contact administration to unlock full LMS access.
+</div>
+{% endif %}
+
+<!-- METRIC CARDS GRID CONTAINER -->
+<div class="row g-3 mb-4">
+    <!-- Card 1: Enrolled Subjects -->
+    <div class="col-xl-4 col-sm-6">
+        <div class="metric-card p-3 bg-white border rounded-4 shadow-sm h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-muted fw-semibold small">My Subjects</span>
+                <div class="metric-icon-wrapper p-2 bg-primary bg-opacity-10 text-primary rounded-3">
+                    <i class="fa-solid fa-book-open fs-5"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold text-dark mb-2">{{ total_subjects }}</h3>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1" style="font-size: 11px;">
+                    {% if is_active_enrollment %}Active Subjects{% else %}Locked{% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Attendance Percentage -->
+    <div class="col-xl-4 col-sm-6">
+        <div class="metric-card p-3 bg-white border rounded-4 shadow-sm h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-muted fw-semibold small">Attendance Rate</span>
+                <div class="metric-icon-wrapper p-2 bg-success bg-opacity-10 text-success rounded-3">
+                    <i class="fa-solid fa-clipboard-user fs-5"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold text-dark mb-2">{{ attendance_summary.percentage }}%</h3>
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-muted small">
+                    Present: {{ attendance_summary.present_days }} / {{ attendance_summary.total_days }} days
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Available Quizzes -->
+    <div class="col-xl-4 col-sm-6">
+        <div class="metric-card p-3 bg-white border rounded-4 shadow-sm h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-muted fw-semibold small">Available Quizzes</span>
+                <div class="metric-icon-wrapper p-2 bg-info bg-opacity-10 text-info rounded-3">
+                    <i class="fa-solid fa-laptop-code fs-5"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold text-dark mb-2">{{ quizzes_count }}</h3>
+            <div class="d-flex align-items-center gap-2">
+                <a href="" class="small text-decoration-none fw-semibold text-primary">Go to Quizzes</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENT LAYOUT SECTION -->
+<div class="row g-4">
+    <!-- LEFT COLUMN: Student Subjects & Elective Groups -->
+    <div class="col-lg-8" id="my-subjects">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h6 class="fw-bold text-dark mb-0">My Subjects & Study Groups</h6>
+                    <small class="text-muted">Subjects assigned to your class section and elective group</small>
+                </div>
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1.5 rounded-pill fw-bold">Total: {{ total_subjects }}</span>
+            </div>
+
+            <div class="row g-3">
+                {% for alloc in regular_allocations %}
+                <div class="col-md-6">
+                    <div class="p-3 border rounded-4 bg-light bg-opacity-50 h-100 d-flex flex-column justify-content-between transition-hover">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary fw-semibold">{{ alloc.subject.get_subject_type_display }}</span>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-1">{{ alloc.subject.subject_name }}</h5>
+                            <p class="text-muted small mb-0">
+                                Teacher: <strong>{% if alloc.teacher %}{{ alloc.teacher.first_name }} {{ alloc.teacher.last_name }}{% else %}TBA{% endif %}</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% for group_map in study_group_maps %}
+                <div class="col-md-6">
+                    <div class="p-3 border rounded-4 bg-light bg-opacity-50 h-100 d-flex flex-column justify-content-between transition-hover">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-warning bg-opacity-10 text-warning fw-semibold">Study Group: {{ group_map.study_group.group_name }}</span>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-1">{{ group_map.study_group.subject.subject_name }}</h5>
+                            <p class="text-muted small mb-0">
+                                Teacher: <strong>{% if group_map.study_group.teacher %}{{ group_map.study_group.teacher.first_name }} {{ group_map.study_group.teacher.last_name }}{% else %}TBA{% endif %}</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if not regular_allocations and not study_group_maps %}
+                <div class="col-12 text-center py-4 text-muted small">
+                    No active subjects found for your current enrollment.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Notice Board -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-bullhorn text-primary me-2"></i>Notices</h6>
+                <a href="" class="small text-decoration-none fw-semibold text-primary">View All</a>
+            </div>
+            
+            <div class="d-flex flex-column gap-3 overflow-y-auto" style="max-height: 480px;">
+                {% for notice in recent_notices %}
+                <div class="p-3 rounded-4 bg-light border position-relative overflow-hidden transition-hover">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold text-dark small text-truncate" style="max-width: 170px;">{{ notice.title }}</span>
+                        {% if notice.priority == 'High' %}
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-bold px-2 py-1" style="font-size: 10px;">High</span>
+                        {% elif notice.priority == 'Normal' %}
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold px-2 py-1" style="font-size: 10px;">Normal</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle fw-bold px-2 py-1" style="font-size: 10px;">Low</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted small mb-2" style="font-size: 12.5px; line-height: 1.4;">{{ notice.message|truncatewords:15 }}</p>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-opacity-50 text-muted" style="font-size: 11px;">
+                        <span><i class="fa-solid fa-user-shield me-1 text-primary"></i>{{ notice.sender.email }}</span>
+                        <span><i class="fa-regular fa-clock me-1"></i>{{ notice.created_at|timesince }} ago</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5 text-muted small">
+                    <i class="fa-solid fa-bell-slash fs-3 opacity-50 mb-2 d-block"></i>
+                    No notices for you right now.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base_teacher.html' %}
+{% load static %}
+
+{% block title %}Manage Questions | {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            
+            <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Add Questions: {{ quiz.title }}</h4>
+                    <p class="text-muted mb-0 small">Type: <strong>{{ quiz.get_quiz_type_display }}</strong> &bull; Total Marks: {{ quiz.total_marks }}</p>
+                </div>
+                <a href="{% url 'teacher_quizzes' %}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Quizzes
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <!-- ADD QUESTION FORM -->
+                <div class="col-lg-5">
+                    <div class="p-3 border rounded-4 bg-light">
+                        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-plus me-1 text-primary"></i> Question Builder</h6>
+                        <form method="POST">
+                            {% csrf_token %}
+                            
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Question Statement</label>
+                                <textarea name="question_text" class="form-control" rows="3" placeholder="Enter question statement..." required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Marks</label>
+                                <input type="number" step="0.5" name="marks" class="form-control" placeholder="e.g. 5" required>
+                            </div>
+
+                            {% if quiz.quiz_type == 'Auto-MCQ' or quiz.quiz_type == 'MCQs' %}
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">MCQ Options (Radio button = Correct Answer)</label>
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text"><input type="radio" name="correct_option" value="0" required title="Mark as correct"></span>
+                                        <input type="text" name="option_text[]" class="form-control py-1.5" placeholder="Option 1" required>
+                                    </div>
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text"><input type="radio" name="correct_option" value="1" title="Mark as correct"></span>
+                                        <input type="text" name="option_text[]" class="form-control py-1.5" placeholder="Option 2" required>
+                                    </div>
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text"><input type="radio" name="correct_option" value="2" title="Mark as correct"></span>
+                                        <input type="text" name="option_text[]" class="form-control py-1.5" placeholder="Option 3">
+                                    </div>
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text"><input type="radio" name="correct_option" value="3" title="Mark as correct"></span>
+                                        <input type="text" name="option_text[]" class="form-control py-1.5" placeholder="Option 4">
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Reference / Standard Answer</label>
+                                <textarea name="correct_answer" class="form-control" rows="2" placeholder="Enter standard reference answer..."></textarea>
+                            </div>
+                            {% endif %}
+
+                            <button type="submit" class="btn text-white w-100 fw-semibold py-2 shadow-sm" style="background-color: #4f46e5; border: none;">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> Save Question
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- QUESTIONS LIST -->
+                <div class="col-lg-7">
+                    <h6 class="fw-bold text-dark mb-3">Configured Questions (Total: {{ questions|length }})</h6>
+                    <div class="d-flex flex-column gap-3 mb-4">
+                        {% for q in questions %}
+                        <div class="p-3 border rounded-3 bg-white shadow-sm">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold text-dark small">Q{{ forloop.counter }}: {{ q.question_text }}</span>
+                                <span class="badge text-white" style="background-color: #4f46e5;">[{{ q.marks }} Marks]</span>
+                            </div>
+                            {% if q.options.exists %}
+                            <ul class="list-unstyled ms-3 small mb-0 mt-2">
+                                {% for opt in q.options.all %}
+                                <li class="text-muted">
+                                    <i class="fa-regular fa-circle-dot {% if opt.is_correct %}text-success fw-bold{% endif %} me-1"></i> 
+                                    {{ opt.option_text }} {% if opt.is_correct %}<span class="badge bg-success bg-opacity-10 text-success ms-1">Correct</span>{% endif %}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% elif q.correct_answer %}
+                            <div class="small text-muted mt-2"><strong>Reference Answer:</strong> {{ q.correct_answer }}</div>
+                            {% endif %}
+                        </div>
+                        {% empty %}
+                        <p class="text-muted small text-center py-4 border rounded-3 bg-light">No questions added yet for this quiz.</p>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="text-end">
+                        <a href="{% url 'teacher_evaluate_quiz_attempts' quiz.id %}" class="btn text-white px-4 py-2 fw-semibold shadow-sm" style="background-color: #4f46e5;">
+                            Proceed to Evaluation <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

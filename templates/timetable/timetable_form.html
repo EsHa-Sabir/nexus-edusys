@@ -1,0 +1,100 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block title %}Add Timetable Slot{% endblock %}
+
+{% block content %}
+<!-- MAIN CONTENT CONTAINER -->
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            
+            <!-- HEADER SECTION WITH TITLE AND BACK BUTTON -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Add Timetable Slot</h4>
+                    <p class="text-muted small mb-0">Class: {{ class_section.class_level.class_name }} - {{ class_section.section.section_name }}</p>
+                </div>
+                <!-- Navigation link back to the timetable grid view for the current section -->
+                <a href="{% url 'timetable_manager' %}?section_id={{ class_section.id }}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Grid
+                </a>
+            </div>
+
+            <!-- TIMETABLE SLOT CREATION FORM -->
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-3">
+                    
+                    <!-- Subject Allocation Field (Compulsory) -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Subject Allocation (Compulsory)</label>
+                        {{ form.subject_allocation }}
+                        {% if form.subject_allocation.errors %}
+                            <div class="text-danger small mt-1">{{ form.subject_allocation.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Study Group Field (Elective / 9th-10th) -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Study Group (Elective / 9th-10th)</label>
+                        {{ form.study_group }}
+                        {% if form.study_group.errors %}
+                            <div class="text-danger small mt-1">{{ form.study_group.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Day Selection Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Day</label>
+                        {{ form.day }}
+                        {% if form.day.errors %}
+                            <div class="text-danger small mt-1">{{ form.day.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Period Number Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Period Number</label>
+                        {{ form.period_number }}
+                        {% if form.period_number.errors %}
+                            <div class="text-danger small mt-1">{{ form.period_number.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Start Time Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Start Time</label>
+                        {{ form.start_time }}
+                        {% if form.start_time.errors %}
+                            <div class="text-danger small mt-1">{{ form.start_time.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- End Time Field -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">End Time</label>
+                        {{ form.end_time }}
+                        {% if form.end_time.errors %}
+                            <div class="text-danger small mt-1">{{ form.end_time.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Non-Field Errors Alert Block -->
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger mt-3 py-2 small" role="alert">
+                        {{ form.non_field_errors.0 }}
+                    </div>
+                {% endif %}
+
+                <!-- FORM ACTION BUTTONS -->
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a href="{% url 'timetable_manager' %}?section_id={{ class_section.id }}" class="btn btn-light px-4">Cancel</a>
+                    <button type="submit" class="btn btn-dark px-4 fw-semibold">Save Slot</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

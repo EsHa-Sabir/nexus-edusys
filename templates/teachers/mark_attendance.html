@@ -1,0 +1,151 @@
+{% extends 'base_teacher.html' %}
+{% load static %}
+{% load attendance_extras %}
+
+{% block title %}Mark / Edit Attendance | {{ class_incharge }}{% endblock %}
+
+{% block content %}
+<!-- HEADER BANNER SECTION -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1"><i class="fa-solid fa-clipboard-user text-primary me-2"></i>Daily Attendance</h4>
+        <p class="text-muted mb-0 small">
+            Class: <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-2 py-1">{{ class_incharge.class_level.class_name }} - {{ class_incharge.section.section_name }}</span> &bull; Academic Session: <strong>{{ active_year.year_code }}</strong>
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'teacher_dashboard' %}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+            <i class="fa-solid fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- DATE & CONTROLS TOOLBAR -->
+<div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+    <form method="get" class="row align-items-center g-3">
+        <div class="col-md-4">
+            <label class="form-label small fw-bold text-secondary mb-1">Select Attendance Date</label>
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0 text-primary rounded-start-3"><i class="fa-regular fa-calendar-days"></i></span>
+                <input type="date" name="date" value="{{ selected_date }}" class="form-control border-start-0 ps-2 rounded-end-3 bg-light fw-semibold text-dark" onchange="this.form.submit()">
+            </div>
+        </div>
+        <div class="col-md-8 text-md-end">
+            {% if existing_attendance %}
+                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 fw-semibold px-3 py-2 rounded-pill">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> Edit Mode Active: Modify statuses below and save updates.
+                </span>
+            {% else %}
+                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 fw-semibold px-3 py-2 rounded-pill">
+                    <i class="fa-solid fa-circle-info me-1"></i> New Entry Mode: No attendance recorded yet for this date.
+                </span>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- MAIN FORM WITH QUICK ACTIONS & GRID CARDS -->
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="attendance_date" value="{{ selected_date }}">
+
+    <!-- TOP QUICK ACTIONS & COUNTER -->
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3 px-1 gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <h6 class="fw-bold text-dark mb-0">Student Cards</h6>
+            <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-2.5 py-1 fw-bold fs-7">{{ active_students|length }} Enrolled</span>
+        </div>
+        {% if active_students %}
+        <div class="d-flex gap-2">
+            <button type="button" onclick="markAll('Present')" class="btn btn-sm btn-light border text-success fw-bold rounded-3 shadow-sm px-3">
+                <i class="fa-solid fa-check-double me-1"></i> All Present
+            </button>
+            <button type="button" onclick="markAll('Absent')" class="btn btn-sm btn-light border text-danger fw-bold rounded-3 shadow-sm px-3">
+                <i class="fa-solid fa-xmark me-1"></i> All Absent
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- STUDENT CARDS GRID LAYOUT -->
+    <div class="row g-3">
+        {% for enrollment in active_students %}
+        {% with current_status=existing_attendance|get_item:enrollment.student.id %}
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-white student-attendance-card position-relative overflow-hidden">
+                <!-- Top Info Section -->
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="avatar-box rounded-circle bg-primary bg-opacity-10 text-primary fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; font-size: 15px;">
+                            {{ enrollment.student.first_name|slice:":1" }}{{ enrollment.student.last_name|slice:":1" }}
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-dark mb-0">{{ enrollment.student.first_name }} {{ enrollment.student.last_name }}</h6>
+                            <span class="text-muted small d-block" style="font-size: 11.5px;">Father: {{ enrollment.student.father_name|default:"N/A" }}</span>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-light text-dark border px-2 py-1 fw-bold font-monospace d-block mb-1">Roll #{{ enrollment.roll_no|default:"N/A" }}</span>
+                        <span class="text-muted font-monospace" style="font-size: 10px;">{{ enrollment.student.registration_no }}</span>
+                    </div>
+                </div>
+
+                <!-- Custom Status Pill Radio Options -->
+                <div class="status-options-grid d-flex gap-2 mt-auto pt-2 border-top">
+                    <!-- Present Radio Pill -->
+                    <div class="flex-fill">
+                        <input type="radio" class="btn-check" name="status_{{ enrollment.student.id }}" value="Present" id="p_{{ enrollment.student.id }}" {% if current_status == 'Present' or not current_status %}checked{% endif %}>
+                        <label class="btn btn-outline-success w-100 py-2 rounded-3 border-0 bg-light text-secondary fw-semibold status-pill" for="p_{{ enrollment.student.id }}">
+                            <i class="fa-solid fa-circle-check d-block fs-6 mb-1"></i>
+                            <span style="font-size: 12px;">Present</span>
+                        </label>
+                    </div>
+
+                    <!-- Absent Radio Pill -->
+                    <div class="flex-fill">
+                        <input type="radio" class="btn-check" name="status_{{ enrollment.student.id }}" value="Absent" id="a_{{ enrollment.student.id }}" {% if current_status == 'Absent' %}checked{% endif %}>
+                        <label class="btn btn-outline-danger w-100 py-2 rounded-3 border-0 bg-light text-secondary fw-semibold status-pill" for="a_{{ enrollment.student.id }}">
+                            <i class="fa-solid fa-circle-xmark d-block fs-6 mb-1"></i>
+                            <span style="font-size: 12px;">Absent</span>
+                        </label>
+                    </div>
+
+                    <!-- Leave Radio Pill -->
+                    <div class="flex-fill">
+                        <input type="radio" class="btn-check" name="status_{{ enrollment.student.id }}" value="Leave" id="lv_{{ enrollment.student.id }}" {% if current_status == 'Leave' %}checked{% endif %}>
+                        <label class="btn btn-outline-info w-100 py-2 rounded-3 border-0 bg-light text-secondary fw-semibold status-pill" for="lv_{{ enrollment.student.id }}">
+                            <i class="fa-solid fa-clock d-block fs-6 mb-1"></i>
+                            <span style="font-size: 12px;">Leave</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+        {% empty %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                <i class="fa-solid fa-users-slash fs-1 text-muted opacity-50 mb-3 d-block"></i>
+                <h6 class="fw-bold text-dark">No Active Enrolled Students Found</h6>
+                <p class="text-muted small mb-0">There are no active students in this class section for the current academic year.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- BOTTOM SAVE BUTTON BAR -->
+ <!-- BOTTOM SAVE BUTTON BAR -->
+{% if active_students %}
+<div class="card border-0 shadow-sm rounded-4 p-3 mt-4 bg-white">
+    <div class="d-flex justify-content-between align-items-center">
+        <div class="text-muted small">
+            <i class="fa-solid fa-shield-halved text-primary me-1"></i> Changes will be saved for <strong>{{ selected_date }}</strong>
+        </div>
+        <button type="submit" class="btn btn-theme px-4 py-2 rounded-3 shadow-sm d-flex align-items-center gap-2">
+            <i class="fa-solid fa-floppy-disk"></i> Save Attendance
+        </button>
+    </div>
+</div>
+{% endif %}
+</form>
+{% endblock %}

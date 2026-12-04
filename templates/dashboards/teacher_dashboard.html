@@ -1,0 +1,194 @@
+{% extends 'base_teacher.html' %}
+{% load static %}
+
+{% block title %}Teacher Workspace | Nexus EduSys{% endblock %}
+
+{% block content %}
+<!-- HEADER BANNER SECTION -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">Teacher Workspace</h4>
+        <p class="text-muted mb-0 small">
+            Welcome back, <strong>{{ teacher.first_name }} {{ teacher.last_name }}</strong> | Active Session: 
+            <span class="badge bg-primary bg-opacity-10 text-primary fw-bold">{{ active_year.year_code|default:"2025-2026" }}</span>
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+      
+    {% if class_incharge %}
+    <!-- Class Teacher Attendance & Edit Button -->
+    <a href="{% url 'mark_daily_attendance' %}" class="btn btn-theme fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm">
+        <i class="fa-solid fa-clipboard-user me-2"></i> Mark / Edit Attendance ({{ class_incharge }})
+    </a>
+    {% endif %}
+
+    </div>
+</div>
+
+<!-- METRIC CARDS GRID CONTAINER -->
+<div class="row g-3 mb-4">
+    <!-- Card 1: My Subjects -->
+    <div class="col-xl-4 col-sm-6">
+        <div class="metric-card p-3 bg-white border rounded-4 shadow-sm h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-muted fw-semibold small">Assigned Subjects</span>
+                <div class="metric-icon-wrapper p-2 bg-primary bg-opacity-10 text-primary rounded-3">
+                    <i class="fa-solid fa-book-open fs-5"></i>
+                </div>
+            </div>
+            <h3 class="fw-bold text-dark mb-2">{{ total_assigned_subjects }}</h3>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1" style="font-size: 11px;">Active Teaching</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Class Incharge Status -->
+    <div class="col-xl-4 col-sm-6">
+        <div class="metric-card p-3 bg-white border rounded-4 shadow-sm h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-muted fw-semibold small">Incharge Status</span>
+                <div class="metric-icon-wrapper p-2 bg-success bg-opacity-10 text-success rounded-3">
+                    <i class="fa-solid fa-crown fs-5"></i>
+                </div>
+            </div>
+            <h4 class="fw-bold text-dark mb-2" style="font-size: 1.15rem;">
+                {% if class_incharge %}{{ class_incharge.class_level.class_name }} - {{ class_incharge.section.section_name }}{% else %}Not Assigned{% endif %}
+            </h4>
+            <div class="d-flex align-items-center gap-2">
+                {% if class_incharge %}
+                    <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1" style="font-size: 11px;">Class Teacher</span>
+                {% else %}
+                    <span class="text-muted small">Subject Teacher Only</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Teaching Scope -->
+    <div class="col-xl-4 col-sm-6">
+        <div class="metric-card p-3 bg-white border rounded-4 shadow-sm h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="text-muted fw-semibold small">Teaching Scope</span>
+                <div class="metric-icon-wrapper p-2 bg-info bg-opacity-10 text-info rounded-3">
+                    <i class="fa-solid fa-chalkboard-user fs-5"></i>
+                </div>
+            </div>
+            <h4 class="fw-bold text-dark mb-2" style="font-size: 1.15rem;">Regular & Electives</h4>
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-muted small">Classes & Groups</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENT LAYOUT SECTION -->
+<div class="row g-4">
+    <!-- LEFT COLUMN: Assigned Classes & Subjects Cards -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h6 class="fw-bold text-dark mb-0">My Classes & Subjects</h6>
+                    <small class="text-muted">Click 'View Students' to check active enrolled student list</small>
+                </div>
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1.5 rounded-pill fw-bold">Total: {{ total_assigned_subjects }}</span>
+            </div>
+
+            <div class="row g-3">
+                <!-- Regular Subject Allocations -->
+                {% for alloc in regular_allocations %}
+                <div class="col-md-6">
+                    <div class="p-3 border rounded-4 bg-light bg-opacity-50 h-100 d-flex flex-column justify-content-between transition-hover">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary fw-semibold">Regular Subject</span>
+                                {% if class_incharge and class_incharge.id == alloc.class_section.id %}
+                                    <span class="badge bg-success bg-opacity-10 text-success fw-bold"><i class="fa-solid fa-star me-1"></i> Class Teacher</span>
+                                {% endif %}
+                            </div>
+                            <h5 class="fw-bold text-dark mb-1">{{ alloc.subject.subject_name }}</h5>
+                            <p class="text-muted small mb-3">
+                                Class: <strong>{{ alloc.class_section.class_level.class_name }} - {{ alloc.class_section.section.section_name }}</strong>
+                            </p>
+                        </div>
+                        <div>
+                            <a href="{% url 'teacher_class_students' alloc.class_section.id %}" class="btn btn-theme btn-sm w-100 rounded-3 fw-semibold">
+                                <i class="fa-solid fa-users me-1"></i> View Students
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <!-- Elective Study Groups (9th/10th) -->
+                {% for group in study_groups %}
+                <div class="col-md-6">
+                    <div class="p-3 border rounded-4 bg-light bg-opacity-50 h-100 d-flex flex-column justify-content-between transition-hover">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-warning bg-opacity-10 text-warning fw-semibold">Elective Group</span>
+                            </div>
+                            <h5 class="fw-bold text-dark mb-1">{{ group.subject.subject_name }}</h5>
+                            <p class="text-muted small mb-3">
+                                Group: <strong>{{ group.group_name }}</strong> ({{ group.class_level.class_name }})
+                            </p>
+                        </div>
+                        <div>
+                            <a href="#" class="btn btn-outline-primary btn-sm w-100 rounded-3 fw-semibold">
+                                <i class="fa-solid fa-users me-1"></i> View Group Students
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if not regular_allocations and not study_groups %}
+                <div class="col-12 text-center py-4 text-muted small">
+                    No subjects or classes have been allocated to you yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+ <!-- RIGHT COLUMN: Notice Board -->
+<div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-bullhorn text-primary me-2"></i>Announcements</h6>
+            <a href="{% url 'teacher_notices' %}" class="small text-decoration-none fw-semibold text-primary">Manage & Send</a>
+        </div>
+        
+        <div class="d-flex flex-column gap-3 overflow-y-auto" style="max-height: 480px;">
+            {% for notice in recent_notices %}
+            <div class="p-3 rounded-4 bg-light border position-relative overflow-hidden transition-hover">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-bold text-dark small text-truncate" style="max-width: 170px;">{{ notice.title }}</span>
+                    
+                    <!-- FIXED PRIORITY BADGE -->
+                    {% if notice.priority == 'High' %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-bold px-2 py-1" style="font-size: 10px;">High</span>
+                    {% elif notice.priority == 'Normal' %}
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold px-2 py-1" style="font-size: 10px;">Normal</span>
+                    {% else %}
+                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle fw-bold px-2 py-1" style="font-size: 10px;">Low</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted small mb-2" style="font-size: 12.5px; line-height: 1.4;">{{ notice.message|truncatewords:15 }}</p>
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top border-opacity-50 text-muted" style="font-size: 11px;">
+                    <span><i class="fa-solid fa-user-shield me-1 text-primary"></i>From Admin/Staff</span>
+                    <span><i class="fa-regular fa-clock me-1"></i>{{ notice.created_at|timesince }} ago</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5 text-muted small">
+                <i class="fa-solid fa-bell-slash fs-3 opacity-50 mb-2 d-block"></i>
+                No active announcements found.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

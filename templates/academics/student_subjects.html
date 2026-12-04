@@ -1,0 +1,108 @@
+{% extends 'base_student.html' %}
+{% load static %}
+
+{% block title %}My Subjects | Nexus EduSys{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">My Subjects & Study Groups</h4>
+        <p class="text-muted mb-0 small">
+            {% if enrollment %}
+                Class: <strong>{{ enrollment.class_section }}</strong> |
+                Roll No: <strong>{{ enrollment.roll_no|default:"N/A" }}</strong> |
+                Session: <span class="badge bg-primary bg-opacity-10 text-primary fw-bold">{{ enrollment.academic_year.year_code }}</span>
+            {% else %}
+                No active enrollment found for the current session.
+            {% endif %}
+        </p>
+    </div>
+    <div>
+        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold">
+            Total Subjects: {{ total_subjects }}
+        </span>
+    </div>
+</div>
+
+{% if enrollment and not is_active_enrollment %}
+<div class="alert alert-warning rounded-4 shadow-sm mb-4" role="alert">
+    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+    Your enrollment status is <strong>{{ enrollment.get_enrollment_status_display }}</strong>. Please clear pending dues to view your subjects.
+</div>
+{% endif %}
+
+{% if enrollment and enrollment.class_section.class_teacher %}
+<div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+    <div class="d-flex align-items-center gap-3">
+        <div class="p-3 bg-success bg-opacity-10 text-success rounded-3">
+            <i class="fa-solid fa-chalkboard-user fs-5"></i>
+        </div>
+        <div>
+            <span class="text-muted small d-block">Class Incharge (Class Teacher)</span>
+            <strong class="text-dark">
+                {{ enrollment.class_section.class_teacher.first_name }} {{ enrollment.class_section.class_teacher.last_name }}
+            </strong>
+            <span class="text-muted small ms-2">({{ enrollment.class_section.class_teacher.designation }})</span>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    {% for alloc in regular_allocations %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold px-3 py-1 rounded-pill">
+                        {{ alloc.subject.get_subject_type_display }}
+                    </span>
+                    {% if enrollment.class_section.class_teacher and enrollment.class_section.class_teacher.id == alloc.teacher.id %}
+                        <span class="badge bg-success bg-opacity-10 text-success fw-semibold">
+                            <i class="fa-solid fa-star me-1"></i> Class Teacher
+                        </span>
+                    {% endif %}
+                </div>
+                <h5 class="fw-bold text-dark mb-2">{{ alloc.subject.subject_name }}</h5>
+                <p class="text-muted small mb-0">
+                    <i class="fa-solid fa-user-tie me-2 text-primary"></i>
+                    Instructor: <strong>{% if alloc.teacher %}{{ alloc.teacher.first_name }} {{ alloc.teacher.last_name }}{% else %}TBA{% endif %}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% for group_map in study_group_maps %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 d-flex flex-column justify-content-between border-start border-4 border-warning">
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-warning bg-opacity-10 text-warning fw-semibold px-3 py-1 rounded-pill">
+                        Elective Group
+                    </span>
+                    <span class="badge bg-light text-dark border fw-semibold">
+                        {{ group_map.study_group.group_name }}
+                    </span>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">{{ group_map.study_group.subject.subject_name }}</h5>
+                <p class="text-muted small mb-0">
+                    <i class="fa-solid fa-user-tie me-2 text-warning"></i>
+                    Instructor: <strong>{% if group_map.study_group.teacher %}{{ group_map.study_group.teacher.first_name }} {{ group_map.study_group.teacher.last_name }}{% else %}TBA{% endif %}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if not regular_allocations and not study_group_maps %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
+            <i class="fa-solid fa-book-open-reader fs-2 opacity-50 mb-3 d-block"></i>
+            <h6 class="fw-bold text-dark">No Subjects Available</h6>
+            <p class="small mb-0">No subjects or study groups are assigned to your active enrollment yet.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

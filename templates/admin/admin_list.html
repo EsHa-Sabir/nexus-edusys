@@ -1,0 +1,136 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block for Admin Management -->
+{% block title %}Admin Management{% endblock %}
+
+{% block content %}
+<!-- HEADER BANNER SECTION WITH TITLE, SUBTITLE, AND ADD ADMIN BUTTON -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">System Admins</h4>
+        <p class="text-muted mb-0 small">Manage all administrative accounts and employment status.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'add_admin' %}" class="btn btn-theme fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm text-white" style="background-color: var(--theme-primary, #4f46e5);">
+            <i class="fa-solid fa-user-plus me-2"></i> Add New Admin
+        </a>
+    </div>
+</div>
+
+<!-- SEARCH AND FILTERS BAR CARD -->
+<div class="card border-0 shadow-sm rounded-4 mb-4 p-3">
+    <form method="GET" action="" class="row g-3 align-items-center">
+        <!-- Search Input Field for Name, CNIC, and Phone -->
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" name="search" value="{{ search_query }}" class="form-control border-start-0 ps-0" placeholder="Search name, CNIC, phone...">
+            </div>
+        </div>
+        <!-- Employment Status Filter Dropdown -->
+        <div class="col-md-4">
+            <select name="status" class="form-select">
+                <option value="">All Employment Statuses</option>
+                <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+                <option value="Inactive" {% if status_filter == 'Inactive' %}selected{% endif %}>Inactive</option>
+                <option value="Resigned" {% if status_filter == 'Resigned' %}selected{% endif %}>Resigned</option>
+                <option value="Terminated" {% if status_filter == 'Terminated' %}selected{% endif %}>Terminated</option>
+            </select>
+        </div>
+        <!-- Filter Action Buttons (Submit and Reset Filter) -->
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-dark w-100 fw-semibold">Filter</button>
+            <a href="{% url 'admin_list' %}" class="btn btn-outline-secondary" title="Reset Filters"><i class="fa-solid fa-rotate-right"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- ADMINS TABLE CONTAINER -->
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+            <thead class="table-light">
+                <tr>
+                    <th class="border-0">Admin Name</th>
+                    <th class="border-0">Contact Info</th>
+                    <th class="border-0">CNIC</th>
+                    <th class="border-0">Address</th>
+                    <th class="border-0">Status</th>
+                    <th class="border-0 text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Loop through each administrator record from page_obj -->
+                {% for admin in page_obj %}
+                <tr>
+                    <!-- Admin Name Column -->
+                    <td>
+                        <div class="fw-semibold text-dark">{{ admin.full_name }}</div>
+                    </td>
+                    <!-- Contact Information Column (Phone and Email) -->
+                    <td>
+                        <span class="d-block text-dark">{{ admin.phone }}</span>
+                        <span class="text-muted" style="font-size: 11px;">{{ admin.user.email|default:"No Email" }}</span>
+                    </td>
+                    <!-- CNIC Column -->
+                    <td>
+                        <span class="d-block text-dark">{{ admin.cnic }}</span>
+                    </td>
+                    <!-- Address Column with Text Truncation -->
+                    <td class="text-muted text-truncate" style="max-width: 150px;">{{ admin.address }}</td>
+                    <!-- Employment Status Badge Column with Conditional Styling -->
+                    <td>
+                        {% if admin.employment_status == 'Active' %}
+                            <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1">Active</span>
+                        {% elif admin.employment_status == 'Inactive' %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning fw-bold px-2 py-1">Inactive</span>
+                        {% elif admin.employment_status == 'Resigned' %}
+                            <span class="badge bg-info bg-opacity-10 text-info fw-bold px-2 py-1">Resigned</span>
+                        {% else %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger fw-bold px-2 py-1">{{ admin.employment_status }}</span>
+                        {% endif %}
+                    </td>
+                    <!-- Actions Column Containing Edit and Delete Buttons -->
+                    <td class="text-end">
+                        <div class="d-flex justify-content-end gap-1">
+                            <a href="{% url 'edit_admin' admin.id %}" class="btn btn-sm btn-light text-primary border" title="Edit Admin">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                            <a href="{% url 'delete_admin' admin.id %}" class="btn btn-sm btn-light text-danger border" title="Delete Admin" onclick="return confirm('Are you sure you want to delete {{ admin.full_name }}?');">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <!-- Empty State Row When No Admin Records Exist -->
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No admin records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- PAGINATION SECTION -->
+    {% if page_obj.has_other_pages %}
+    <nav class="d-flex justify-content-center mt-4">
+        <ul class="pagination pagination-sm mb-0">
+            <!-- Previous Page Link -->
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&status={{ status_filter }}">Previous</a></li>
+            {% endif %}
+            
+            <!-- Current Page Indicator -->
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+
+            <!-- Next Page Link -->
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&status={{ status_filter }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

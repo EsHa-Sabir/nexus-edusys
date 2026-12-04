@@ -1,0 +1,170 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block title %}Teachers Management{% endblock %}
+
+{% block content %}
+<!-- HEADER BANNER SECTION WITH TITLE, SUBTITLE, AND ACTION BUTTONS -->
+<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
+    <div>
+        <h4 class="fw-bold text-dark mb-1">Teachers</h4>
+        <p class="text-muted mb-0 small">Manage all faculty members, designations, and employment status.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <!-- Bulk delete button for selected teachers, hidden by default until selection is made -->
+        <button type="submit" form="bulkDeleteForm" id="bulkDeleteBtn" class="btn btn-outline-danger fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm d-none" onclick="return confirm('Are you sure you want to delete selected teachers?');">
+            <i class="fa-solid fa-trash me-2"></i> Delete Selected
+        </button>
+        <!-- Link to add a new teacher record -->
+        <a href="{% url 'add_teacher' %}" class="btn btn-theme fw-semibold px-3 py-2 rounded-3 shadow-sm text-sm text-white" style="background-color: var(--theme-primary, #4f46e5);">
+            <i class="fa-solid fa-user-plus me-2"></i> Add New Teacher
+        </a>
+    </div>
+</div>
+
+<!-- SEARCH AND FILTERS BAR FOR FILTERING TEACHER RECORDS -->
+<div class="card border-0 shadow-sm rounded-4 mb-4 p-3">
+    <form method="GET" action="" class="row g-3 align-items-center">
+        <!-- Search input field for name, CNIC, phone, or designation -->
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" name="search" value="{{ search_query }}" class="form-control border-start-0 ps-0" placeholder="Search name, CNIC, phone, designation...">
+            </div>
+        </div>
+        <!-- Employment status filter dropdown -->
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All Employment Statuses</option>
+                <option value="Permanent" {% if status_filter == 'Permanent' %}selected{% endif %}>Permanent</option>
+                <option value="Probation" {% if status_filter == 'Probation' %}selected{% endif %}>Probation</option>
+                <option value="Contract" {% if status_filter == 'Contract' %}selected{% endif %}>Contract</option>
+                <option value="Resigned" {% if status_filter == 'Resigned' %}selected{% endif %}>Resigned</option>
+                <option value="Terminated" {% if status_filter == 'Terminated' %}selected{% endif %}>Terminated</option>
+            </select>
+        </div>
+        <!-- Gender Filter Dropdown -->
+        <div class="col-md-2">
+            <select name="gender" class="form-select">
+                <option value="">All Genders</option>
+                <option value="Male" {% if gender_filter == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if gender_filter == 'Female' %}selected{% endif %}>Female</option>
+            </select>
+        </div>
+        <!-- Filter submit and reset buttons -->
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-dark w-100 fw-semibold">Filter</button>
+            <a href="{% url 'teacher_list' %}" class="btn btn-outline-secondary" title="Reset Filters"><i class="fa-solid fa-rotate-right"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- TEACHERS TABLE CARD WITH BULK DELETE FORM -->
+<div class="card border-0 shadow-sm rounded-4 p-4">
+    <form id="bulkDeleteForm" method="POST" action="">
+        {% csrf_token %}
+        <input type="hidden" name="bulk_delete" value="1">
+        
+        <div class="table-responsive">
+            <!-- Teachers Data Table -->
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                <thead class="table-light">
+                    <tr>
+                        <th class="border-0" style="width: 40px;">
+                            <!-- Master checkbox to select or deselect all teachers -->
+                            <input type="checkbox" id="selectAll" class="form-check-input">
+                        </th>
+                        <th class="border-0">Teacher Name</th>
+                        <th class="border-0">Designation</th>
+                        <th class="border-0">Qualification</th>
+                        <th class="border-0">Contact Info</th>
+                        <th class="border-0">CNIC & Gender</th>
+                        <th class="border-0">Status</th>
+                        <th class="border-0 text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Loop through each teacher record in the pagination object -->
+                    {% for teacher in page_obj %}
+                    <tr>
+                        <!-- Individual teacher selection checkbox -->
+                        <td>
+                            <input type="checkbox" name="selected_teachers" value="{{ teacher.id }}" class="form-check-input student-checkbox">
+                        </td>
+                        <!-- Teacher full name and joining date -->
+                        <td>
+                            <div class="fw-semibold text-dark">{{ teacher.first_name }} {{ teacher.last_name }}</div>
+                            <span class="text-muted" style="font-size: 10px;">Joined: {{ teacher.joining_date }}</span>
+                        </td>
+                        <!-- Teacher designation badge -->
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ teacher.designation }}</span>
+                        </td>
+                        <!-- Teacher qualification detail -->
+                        <td class="text-muted">{{ teacher.qualification }}</td>
+                        <!-- Phone number and email address -->
+                        <td>
+                            <span class="d-block text-dark">{{ teacher.phone }}</span>
+                            <span class="text-muted" style="font-size: 11px;">{{ teacher.user.email|default:"No Email" }}</span>
+                        </td>
+                        <!-- CNIC and gender details -->
+                        <td>
+                            <span class="d-block text-dark">{{ teacher.cnic }}</span>
+                            <span class="text-muted" style="font-size: 11px;">{{ teacher.gender }}</span>
+                        </td>
+                        <!-- Employment status badge with dynamic conditional styling -->
+                        <td>
+                            {% if teacher.employment_status == 'Permanent' %}
+                                <span class="badge bg-success bg-opacity-10 text-success fw-bold px-2 py-1">Permanent</span>
+                            {% elif teacher.employment_status == 'Probation' %}
+                                <span class="badge bg-warning bg-opacity-10 text-warning fw-bold px-2 py-1">Probation</span>
+                            {% elif teacher.employment_status == 'Contract' %}
+                                <span class="badge bg-info bg-opacity-10 text-info fw-bold px-2 py-1">Contract</span>
+                            {% else %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger fw-bold px-2 py-1">{{ teacher.employment_status }}</span>
+                            {% endif %}
+                        </td>
+                        <!-- Action buttons for editing and deleting individual teacher records -->
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-1">
+                                <a href="{% url 'edit_teacher' teacher.id %}" class="btn btn-sm btn-light text-primary border" title="Edit Teacher">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <a href="{% url 'delete_teacher' teacher.id %}" class="btn btn-sm btn-light text-danger border" title="Delete Teacher" onclick="return confirm('Are you sure you want to delete {{ teacher.first_name }}?');">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <!-- Empty state row displayed when no records match the criteria -->
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No teacher records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+
+    <!-- PAGINATION CONTROLS -->
+    {% if page_obj.has_other_pages %}
+    <nav class="d-flex justify-content-center mt-4">
+        <ul class="pagination pagination-sm mb-0">
+            <!-- Link to previous page -->
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&status={{ status_filter }}&gender={{ gender_filter }}">Previous</a></li>
+            {% endif %}
+            
+            <!-- Current page information display -->
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+
+            <!-- Link to next page -->
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&status={{ status_filter }}&gender={{ gender_filter }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

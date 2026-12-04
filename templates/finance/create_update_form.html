@@ -1,0 +1,58 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Page Title Block dynamically generated using action and module context variables -->
+{% block title %}{{ action }} {{ module }}{% endblock %}
+
+{% block content %}
+<!-- MAIN CONTAINER FOR FORM LAYOUT -->
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            
+            <!-- HEADER SECTION WITH DYNAMIC TITLE AND BACK NAVIGATION BUTTON -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h4 class="fw-bold text-dark mb-0">{{ action }} {{ module }}</h4>
+                <!-- Back button using dynamic cancel URL context -->
+                <a href="{% url cancel_url %}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+
+            <!-- DYNAMIC FORM SUBMISSION BLOCK -->
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <!-- Loop through each form field dynamically -->
+                    {% for field in form %}
+                    <!-- Responsive column styling: full width for address/notes fields, half width for others -->
+                    <div class="{% if field.name == 'address' or field.name == 'notes' %}col-12{% else %}col-md-6{% endif %}">
+                        <label class="form-label small fw-semibold text-secondary mb-1">
+                            {{ field.label }}
+                        </label>
+                        <!-- Form field input widget -->
+                        {{ field }}
+                        <!-- Display validation error messages if any exist for the field -->
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ field.errors|striptags }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- FORM ACTION BUTTONS (CANCEL AND SUBMIT/UPDATE) -->
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <!-- Cancel link to return back without saving -->
+                    <a href="{% url cancel_url %}" class="btn btn-light px-4 fw-semibold">Cancel</a>
+                    <!-- Submit button with dynamic text based on whether the action is Update or Save -->
+                    <button type="submit" class="btn btn-dark px-4 fw-semibold">
+                        {% if action == 'Update' %}Update{% else %}Save{% endif %} {{ module }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

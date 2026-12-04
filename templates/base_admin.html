@@ -1,0 +1,319 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard{% endblock %} - Nexus EduSys</title>
+    <!-- Bootstrap 5 CSS stylesheet -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome icons stylesheet -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom application theme stylesheet -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=16.0">
+</head>
+<body>
+
+<!-- Main Application Layout Wrapper Container -->
+<div class="app-wrapper d-flex w-100">
+    
+    <!-- SLEEK SIDEBAR NAVIGATION -->
+    <nav id="sidebar" class="d-flex flex-column flex-shrink-0">
+        <!-- Brand Identity Header -->
+        <div class="sidebar-brand px-4 py-4 d-flex align-items-center border-bottom border-secondary border-opacity-25 mb-2">
+            <div class="brand-icon-box me-3">
+                 <i class="fa-solid fa-layer-group text-white fs-5"></i>
+            </div>
+            <div class="brand-text-container text-truncate">
+                <span class="text-white fw-bold fs-6 d-block tracking-wide">Nexus EduSys</span>
+                <span class="text-muted d-block" style="font-size: 11px;">Management Portal</span>
+            </div>
+        </div>
+        
+        <!-- Navigation Links Container (Grouped Sections) -->
+        <div class="px-3 py-3 flex-grow-1 overflow-y-auto">
+            
+            <!-- Main Menu Section -->
+            <div class="sidebar-section-title mb-2">Main Menu</div>
+            <ul class="nav flex-column gap-1 mb-3">
+                <li class="nav-item">
+                    <a href="{% url 'admin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                        <i class="fa-solid fa-chart-pie me-3"></i>
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- People Management Section -->
+            <div class="sidebar-section-title mb-2">People</div>
+            <ul class="nav flex-column gap-1 mb-3">
+                <li class="nav-item">
+                    <a href="{% url 'student_list' %}" class="nav-link {% if 'student' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-user-graduate me-3"></i>
+                        <span class="nav-text">Students</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'teacher_list' %}" class="nav-link {% if 'teacher' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-chalkboard-user me-3"></i>
+                        <span class="nav-text">Teachers</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'enrollment_list' %}" class="nav-link {% if 'enrollment' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-user-check me-3"></i>
+                        <span class="nav-text">Enrollments</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Academics Section -->
+            <div class="sidebar-section-title mb-2">Academics</div>
+            <ul class="nav flex-column gap-1 mb-3">
+                <li class="nav-item">
+                    <a href="{% url 'academic_year_list' %}" class="nav-link {% if 'academic_year' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-calendar-days me-3"></i>
+                        <span class="nav-text">Academic Years</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'class_list' %}" class="nav-link {% if request.resolver_match.url_name == 'class_list' or request.resolver_match.url_name == 'class_create' or request.resolver_match.url_name == 'class_update' %}active{% endif %}">
+                        <i class="fa-solid fa-school me-3"></i>
+                        <span class="nav-text">Classes</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'section_list' %}" class="nav-link {% if request.resolver_match.url_name == 'section_list' or request.resolver_match.url_name == 'section_create' or request.resolver_match.url_name == 'section_update' %}active{% endif %}">
+                        <i class="fa-solid fa-object-group me-3"></i>
+                        <span class="nav-text">Sections</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'class_section_list' %}" class="nav-link {% if 'class_section' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-layer-group me-3"></i>
+                        <span class="nav-text">Class Sections</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'subject_list' %}" class="nav-link {% if 'subject' in request.resolver_match.url_name and 'subject_allocation' not in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-book me-3"></i>
+                        <span class="nav-text">Subjects</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'subject_allocation_list' %}" class="nav-link {% if 'subject_allocation' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-book-open me-3"></i>
+                        <span class="nav-text">Subject Allocations</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'study_group_list' %}" class="nav-link {% if 'study_group' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-users-rectangle me-3"></i>
+                        <span class="nav-text">Study Groups</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'student_group_map_list' %}" class="nav-link {% if 'student_group_map' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-network-wired me-3"></i>
+                        <span class="nav-text">Student Group Maps</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'timetable_manager' %}" class="nav-link {% if 'timetable' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-calendar-week me-3"></i>
+                        <span class="nav-text">Timetables</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Examinations Section -->
+            <div class="sidebar-section-title mb-2">Examinations</div>
+            <ul class="nav flex-column gap-1 mb-3">
+                <li class="nav-item">
+                    <a href="{% url 'exam_term_list' %}" class="nav-link {% if 'terms' in request.path or 'exam' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-file-signature me-3"></i>
+                        <span class="nav-text">Exam Terms</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'admin_result_oversight' %}" class="nav-link {% if 'result' in request.path %}active{% endif %}">
+                        <i class="fa-solid fa-square-poll-vertical me-3"></i>
+                        <span class="nav-text">Exam Results</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Communication Section -->
+            <div class="sidebar-section-title mb-2 mt-3">Communication</div>
+            <ul class="nav flex-column gap-1 mb-3">
+                <li class="nav-item">
+                    <a href="{% url 'notice_manage' %}" class="nav-link {% if 'notice' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-bullhorn me-3"></i>
+                        <span class="nav-text">Notice Board</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Finance Section -->
+            <div class="sidebar-section-title mb-2 mt-3">Finance</div>
+            <ul class="nav flex-column gap-1 mb-3">
+                <li class="nav-item">
+                    <a href="{% url 'finance:fee_list' %}" class="nav-link {% if 'fee' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-file-invoice-dollar me-3"></i>
+                        <span class="nav-text">Student Fees</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'finance:salary_list' %}" class="nav-link {% if 'salary' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="fa-solid fa-money-check-dollar me-3"></i>
+                        <span class="nav-text">Teacher Salaries</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <!-- System Settings Section -->
+            <div class="sidebar-section-title mb-2 mt-3">System Settings</div>
+            <ul class="nav flex-column gap-1 mb-3">
+                <li class="nav-item">
+                    <a href="{% url 'admin_list' %}" class="nav-link {% if 'admin_manage' in request.path %}active{% endif %}">
+                        <i class="fa-solid fa-user-tie me-3"></i>
+                        <span class="nav-text">Manage Admins</span>
+                    </a>
+                </li>
+            </ul>
+
+        </div>
+
+        <!-- Sidebar Footer Sign Out Link -->
+        <div class="p-3 border-top border-secondary border-opacity-10">
+            <a href="{% url 'logout' %}" class="nav-link text-danger d-flex align-items-center">
+                <i class="fa-solid fa-right-from-bracket me-3"></i>
+                <span class="nav-text fw-semibold">Sign Out</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <div id="main-content" class="d-flex flex-column flex-grow-1">
+        
+        <!-- IMPROVED TOP NAVIGATION BAR -->
+        <header class="top-navbar d-flex justify-content-between align-items-center px-4 sticky-top bg-white border-bottom shadow-sm" style="height: 70px;">
+            
+            <!-- Left Side: Toggle Button & Date Information -->
+            <div class="d-flex align-items-center gap-3">
+                <button id="sidebar-toggle" class="icon-btn-ghost text-dark border-0 bg-transparent fs-5" title="Toggle Sidebar">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
+                
+                <!-- Live Date Badge Widget -->
+                <div class="d-none d-md-flex align-items-center gap-2 px-3 py-1-5 bg-light rounded-pill border">
+                    <i class="fa-regular fa-calendar text-primary"></i>
+                    <span class="small fw-semibold text-secondary" id="current-date-display">
+                        {% now "l, d F Y" %}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Right Side: System Status & User Profile Dropdown Menu -->
+            <div class="d-flex align-items-center gap-3">
+                
+                <!-- System Active Status Indicator -->
+                <div class="d-none d-sm-flex align-items-center gap-2 px-3 py-1.5 rounded-pill bg-success bg-opacity-10 text-success border border-success border-opacity-25 small fw-semibold">
+                    <span class="spinner-grow spinner-grow-sm text-success" style="width: 8px; height: 8px;" role="status"></span>
+                    Portal Active
+                </div>
+
+                <div class="vr mx-1 d-none d-sm-block" style="height: 24px; opacity: 0.15;"></div>
+
+                <!-- Upgraded User Profile Dropdown Component -->
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center gap-3 text-decoration-none profile-card p-1 rounded-pill pe-2" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        
+                       <div class="profile-avatar-wrapper">
+                            {% if request.user.profile_image %}
+                                <img src="{{ request.user.profile_image.url }}" alt="Admin Profile" class="profile-avatar-img shadow-sm" style="object-fit: cover;">
+                            {% else %}
+                                <img src="https://ui-avatars.com/api/?name={{ request.user.admin_profile.full_name|default:'Admin+User'|urlencode }}&background=4f46e5&color=fff&bold=true" alt="Admin" class="profile-avatar-img shadow-sm">
+                            {% endif %}
+                            <span class="status-indicator"></span>
+                       </div>
+
+                        <div class="d-none d-lg-block text-start">
+                            <span class="fw-bold d-block text-dark lh-1" style="font-size: 13.5px;">
+                                {{ request.user.admin_profile.full_name|default:"Administrator" }}
+                            </span>
+                            <span class="text-muted d-block mt-1" style="font-size: 11px;">System Administrator</span>
+                        </div>
+
+                        <i class="fa-solid fa-chevron-down text-muted fs-8 ms-1 d-none d-sm-inline-block"></i>
+                    </a>
+
+                    <!-- Custom Dropdown Menu -->
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-animated shadow-lg border-0 mt-2 p-2 rounded-4" style="width: 240px;">
+                        
+                        <!-- Dropdown User Info Header -->
+                        <li class="px-3 py-2 bg-light rounded-3 mb-2">
+                            <div class="fw-bold text-dark small text-truncate">
+                                {{ request.user.admin_profile.full_name|default:"Administrator" }}
+                            </div>
+                            <div class="text-muted small text-truncate" style="font-size: 11px;">
+                                {{ request.user.email|default:"admin@nexusedusys.com" }}
+                            </div>
+                        </li>
+
+                        <li>
+                            <a class="dropdown-item py-2 px-3 rounded-2 small fw-medium text-secondary d-flex align-items-center gap-2" href="{% url 'admin_profile' %}">
+                                <i class="fa-regular fa-user text-primary" style="width: 18px;"></i> My Profile
+                            </a>
+                        </li>
+                        
+                        <!-- Security Settings Navigation Link -->
+                        <li>
+                            <a class="dropdown-item py-2 px-3 rounded-2 small fw-medium text-secondary d-flex align-items-center gap-2" href="{% url 'security_settings' %}">
+                                <i class="fa-solid fa-shield-halved text-warning" style="width: 18px;"></i> Security Settings
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider my-2"></li>
+
+                        <li>
+                            <a class="dropdown-item text-danger py-2 px-3 rounded-2 small fw-semibold d-flex align-items-center gap-2" href="{% url 'logout' %}">
+                                <i class="fa-solid fa-power-off" style="width: 18px;"></i> Sign Out
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </header>
+
+        <!-- MAIN PAGE CONTENT CONTAINER -->
+        <main class="dashboard-container p-4 flex-grow-1">
+            
+            <!-- Django Flash Messages Alert Block Container -->
+            {% if messages %}
+                <div class="messages-container mb-4">
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Dynamic Template Content Block -->
+            {% block content %}
+            {% endblock %}
+        </main>
+        
+    </div>
+</div>
+
+<!-- Bootstrap 5 JavaScript Bundle CDN -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Custom JavaScript File Script -->
+<script src="{% static 'js/script.js' %}?v=13.0"></script>
+
+</body>
+</html>

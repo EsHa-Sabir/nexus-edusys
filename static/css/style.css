@@ -1,0 +1,765 @@
+/* --- 1. GLOBAL SYSTEM THEME (Nexus EduSys) --- */
+:root {
+    --theme-primary: #4f46e5;       /* Indigo Blue */
+    --theme-primary-hover: #4338ca;
+    --theme-dark: #0f172a;          /* Slate Dark */
+    --theme-bg-light: #f8fafc;      /* Very Light Gray */
+    --theme-text-main: #1e293b;
+    --theme-text-muted: #64748b;
+    --theme-border: #e2e8f0;
+}
+
+/* =========================================================
+   --- SCROLL FIXES (Prevent body scroll, isolate main content) ---
+   ========================================================= */
+body, html {
+    overflow-x: hidden;
+    overflow-y: auto !important;
+    height: auto !important;
+    min-height: 100vh;
+}
+
+.app-wrapper {
+    height: 100vh;
+    overflow: hidden;
+}
+
+#main-content {
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* --- 2. LOGIN PAGE SPLIT LAYOUT --- */
+.theme-left-panel {
+    background-color: var(--theme-dark) !important;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.brand-logo-box {
+    background-color: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: inline-flex;
+    padding: 12px 20px;
+    border-radius: 12px;
+}
+
+.tracking-wide {
+    letter-spacing: 1px;
+}
+
+/* --- 3. FIX FOR DJANGO INPUT FIELDS --- */
+.django-form-wrapper input {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--theme-text-main);
+    background-color: var(--theme-bg-light);
+    border: 1px solid var(--theme-border);
+    border-radius: 8px;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.django-form-wrapper input:focus {
+    border-color: var(--theme-primary);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+}
+
+/* --- 4. BUTTONS & ICONS --- */
+.btn-theme {
+    background-color: var(--theme-primary);
+    color: white;
+    border: none;
+    padding: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.2s;
+    font-size: 1rem;
+}
+.btn-theme:hover {
+    background-color: var(--theme-primary-hover);
+    color: white;
+    transform: translateY(-1px);
+}
+
+.password-container {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+.password-container i {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--theme-text-muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    z-index: 10;
+}
+.password-container i:hover {
+    color: var(--theme-primary);
+}
+
+.password-help-list ul {
+    margin-bottom: 0;
+    padding-left: 1.2rem;
+}
+.password-help-list li {
+    margin-bottom: 3px;
+}
+
+/* =========================================================
+   --- 5. NEW ULTRA-MODERN SLEEK SIDEBAR ---
+   ========================================================= */
+#sidebar {
+    background-color: #0b0f19;
+    width: 260px;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    z-index: 100;
+}
+
+/* Hide scrollbar for sidebar nav but keep it scrollable */
+#sidebar .overflow-y-auto::-webkit-scrollbar { width: 4px; }
+#sidebar .overflow-y-auto::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
+
+#sidebar.collapsed { 
+    width: 80px; 
+}
+
+#sidebar.collapsed .brand-text-container,
+#sidebar.collapsed .nav-text,
+#sidebar.collapsed .sidebar-section-title,
+#sidebar.collapsed .badge-sidebar { 
+    display: none !important; 
+}
+
+/* Collapsed Sidebar Adjustments (Fixed Icon Alignment) */
+#sidebar.collapsed .sidebar-brand {
+    padding: 0 !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+#sidebar.collapsed .brand-icon-box {
+    margin: 0 !important;
+}
+#sidebar.collapsed .nav-link {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 8px auto;
+    border-radius: 10px;
+}
+#sidebar.collapsed .nav-link i {
+    margin: 0 !important;
+    width: auto;
+    text-align: center;
+    font-size: 1.25rem;
+}
+#sidebar.collapsed .nav-link.active::before {
+    left: -18px; /* Adjust line for centered icon */
+}
+
+.sidebar-brand {
+    height: 70px;
+    min-height: 70px;
+    padding-top: 0 !important;    /* Overrides bootstrap py-4 so it doesn't break height */
+    padding-bottom: 0 !important; /* Overrides bootstrap py-4 so it doesn't break height */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+}
+
+/* Fix text color for brand sub-heading */
+.brand-text-container .text-muted {
+    color: #94a3b8 !important; 
+    font-weight: 500;
+}
+
+.brand-icon-box {
+    width: 38px;
+    height: 38px;
+    min-width: 38px; /* Prevents icon from squishing/chipakna */
+    min-height: 38px; /* Prevents icon from squishing/chipakna */
+    flex-shrink: 0;
+    background: linear-gradient(135deg, var(--theme-primary), #6366f1);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+.sidebar-section-title {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    color: #475569;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 0 12px;
+}
+
+#sidebar .nav-link {
+    color: #94a3b8;
+    padding: 10px 14px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+    font-size: 0.9rem;
+    position: relative;
+}
+
+#sidebar .nav-link i {
+    font-size: 1.15rem;
+    width: 28px;
+    text-align: center;
+    transition: color 0.2s;
+}
+
+#sidebar .nav-link:hover {
+    color: #f8fafc;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+#sidebar .nav-link.active {
+    background-color: rgba(79, 70, 229, 0.12);
+    color: #818cf8;
+    font-weight: 600;
+}
+
+#sidebar .nav-link.active::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 20%;
+    height: 60%;
+    width: 4px;
+    background: var(--theme-primary);
+    border-radius: 0 4px 4px 0;
+}
+
+/* =========================================================
+   --- 6. NEW CLEAN NAVBAR & HEADER ---
+   ========================================================= */
+.top-navbar {
+    background-color: #ffffff;
+    height: 70px;
+    min-height: 70px; /* Prevent shrinking */
+    border-bottom: 1px solid var(--theme-border);
+    z-index: 99;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+}
+
+.search-input-group {
+    background-color: var(--theme-bg-light);
+    border: 1px solid var(--theme-border);
+    border-radius: 10px;
+    padding: 6px 14px;
+    width: 280px;
+    transition: all 0.2s;
+}
+
+.search-input-group:focus-within {
+    border-color: var(--theme-primary);
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.search-input-group input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 0.875rem;
+    color: var(--theme-text-main);
+    width: 100%;
+}
+
+.icon-btn-ghost {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--theme-text-muted);
+    border: 1px solid var(--theme-border);
+    background: #ffffff;
+    transition: all 0.2s;
+    position: relative; /* Essential for notification dot */
+}
+
+.icon-btn-ghost:hover {
+    background-color: var(--theme-bg-light);
+    color: var(--theme-primary);
+    border-color: #cbd5e1;
+}
+
+/* Custom Notification Dot Fix */
+.notification-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    background-color: #ef4444;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #ffffff;
+}
+
+/* =========================================================
+   --- 7. NEW SAAS METRIC CARDS & DASHBOARD WIDGETS ---
+   ========================================================= */
+.dashboard-container {
+    background-color: #f8fafc;
+    min-height: calc(100vh - 70px);
+}
+
+.metric-card {
+    background: #ffffff;
+    border: 1px solid var(--theme-border);
+    border-radius: 16px;
+    padding: 20px;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.08);
+    border-color: #cbd5e1;
+}
+
+.metric-icon-wrapper {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.metric-icon-indigo { background: #e0e7ff; color: #4338ca; }
+.metric-icon-emerald { background: #d1fae5; color: #047857; }
+.metric-icon-amber { background: #fef3c7; color: #b45309; }
+.metric-icon-sky { background: #e0f2fe; color: #0369a1; }
+
+.quick-action-btn {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid var(--theme-border);
+    border-radius: 12px;
+    color: var(--theme-text-main);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.quick-action-btn:hover {
+    border-color: var(--theme-primary);
+    background: #f4f5ff;
+    color: var(--theme-primary);
+    transform: translateX(2px);
+}
+
+.activity-timeline-item {
+    position: relative;
+    padding-left: 28px;
+}
+
+.activity-timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 24px;
+    bottom: -16px;
+    width: 2px;
+    background-color: var(--theme-border);
+}
+
+.activity-timeline-item:last-child::before {
+    display: none;
+}
+
+.activity-dot {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 2px var(--theme-border);
+}
+
+
+/* =========================================================
+   --- 8. DROPDOWN PREMIUM HOVER & CLICK FIX ---
+   ========================================================= */
+.dropdown-menu {
+    padding: 8px !important; 
+}
+
+.dropdown-item {
+    transition: all 0.25s ease-in-out !important;
+    color: var(--theme-text-main);
+    font-weight: 500;
+    border-radius: 8px !important; /* Smooth edges */
+    margin-bottom: 2px; /* Items ke darmiyan halka sa gap */
+}
+
+/* Modern Soft Hover Effect */
+.dropdown-item:hover, 
+.dropdown-item:focus {
+    background-color: rgba(79, 70, 229, 0.08) !important; /* Halka sa Indigo transparent shade */
+    
+    transform: translateX(4px); /* Hover pe text smoothly right side move kare ga */
+}
+
+/* Jab Click Karein (Active State) */
+.dropdown-item:active {
+    background-color: rgba(79, 70, 229, 0.15) !important; /* Click pe thora deep shade */
+    color: var(--theme-primary) !important;
+    transform: translateX(2px); /* Click feel ke liye thora wapis aye ga */
+}
+
+/* Logout Button (Red) Hover Fix */
+.dropdown-item.text-danger:hover,
+.dropdown-item.text-danger:focus {
+    background-color: rgba(239, 68, 68, 0.08) !important; /* Light Red transparent shade */
+    color: #ef4444 !important;
+}
+.dropdown-item.text-danger:active {
+    background-color: rgba(239, 68, 68, 0.15) !important;
+}
+
+
+
+.transition-hover {
+        transition: all 0.3s ease-in-out;
+    }
+.transition-hover:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(15, 23, 42, 0.1) !important;
+        border-color: var(--theme-primary) !important;
+    }
+
+
+
+
+/* =========================================================
+   --- 9. RESULT CARD & PRINT STYLES (Nexus EduSys) ---
+   ========================================================= */
+.report-card-container {
+    max-width: 800px;
+    margin: 30px auto;
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border-top: 8px solid var(--theme-primary);
+}
+
+.school-header {
+    text-align: center;
+    border-bottom: 2px solid var(--theme-border);
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+
+.school-header h1 {
+    font-weight: 800;
+    color: var(--theme-primary);
+    margin-bottom: 4px;
+    font-size: 28px;
+    letter-spacing: 1px;
+}
+
+.student-info-box {
+    background-color: var(--theme-bg-light);
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid var(--theme-border);
+    margin-bottom: 30px;
+}
+
+.table-custom-result th {
+    background-color: var(--theme-primary) !important;
+    color: #ffffff !important;
+    text-align: center;
+    font-weight: 600;
+}
+
+.table-custom-result td {
+    vertical-align: middle;
+    text-align: center;
+}
+
+.table-custom-result td:first-child {
+    text-align: left;
+    font-weight: 600;
+}
+
+.summary-box-result {
+    border: 2px solid var(--theme-primary);
+    border-radius: 10px;
+    padding: 15px;
+    background-color: rgba(79, 70, 229, 0.05);
+}
+
+.signature-section {
+    margin-top: 60px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.signature-line {
+    width: 200px;
+    border-top: 1.5px solid var(--theme-text-main);
+    text-align: center;
+    padding-top: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--theme-text-muted);
+}
+
+/* --- Print Media Rules --- */
+@media print {
+    body {
+        background-color: #ffffff !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+    .report-card-container {
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 20px !important;
+        max-width: 100% !important;
+        border-top: 4px solid var(--theme-dark) !important;
+    }
+    .table-custom-result th {
+        background-color: #f1f5f9 !important;
+        color: #000000 !important;
+      
+    }
+    .summary-box-result {
+        border: 2px solid #000000 !important;
+        background-color: transparent !important;
+    }
+    .school-header h1 {
+        color: #000000 !important;
+    }
+}
+
+/* =========================================================
+   --- 10. MODERN DASHBOARD SHORTCUTS & CHARTS ---
+   ========================================================= */
+
+/* --- Quick Management Shortcuts --- */
+.shortcut-card {
+    background: #ffffff;
+    border: 1px solid var(--theme-border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-decoration: none;
+    color: var(--theme-text-main);
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.shortcut-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--theme-primary);
+    box-shadow: 0 12px 20px -8px rgba(79, 70, 229, 0.15);
+    color: var(--theme-primary);
+}
+
+.shortcut-icon-box {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+}
+
+.shortcut-card:hover .shortcut-icon-box {
+    transform: scale(1.1) rotate(-4deg);
+}
+
+/* Color Schemes for Shortcut Icons */
+.sc-indigo { background: rgba(79, 70, 229, 0.1); color: #4f46e5; }
+.sc-emerald { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+.sc-amber { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+.sc-rose { background: rgba(244, 63, 94, 0.1); color: #f43f5e; }
+.sc-sky { background: rgba(14, 165, 233, 0.1); color: #0ea5e9; }
+.sc-purple { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+
+.shortcut-arrow {
+    font-size: 0.85rem;
+    color: var(--theme-text-muted);
+    transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.shortcut-card:hover .shortcut-arrow {
+    transform: translateX(4px);
+    color: var(--theme-primary);
+}
+
+/* --- Dynamic Chart Cards --- */
+.dashboard-chart-card {
+    background: #ffffff;
+    border: 1px solid var(--theme-border);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.chart-header-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.chart-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--theme-dark);
+    margin: 0;
+}
+
+.chart-subtitle {
+    font-size: 0.78rem;
+    color: var(--theme-text-muted);
+    margin: 0;
+}
+
+.chart-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(79, 70, 229, 0.08);
+    color: var(--theme-primary);
+}
+
+.chart-canvas-container {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    flex-grow: 1;
+}
+
+/* =========================================================
+   --- 11. PROFILE DROPDOWN STYLES (Merged from HTML) ---
+   ========================================================= */
+.profile-avatar-wrapper {
+    position: relative;
+    display: inline-block;
+}
+.profile-avatar-img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #4f46e5;
+    padding: 2px;
+    background: #fff;
+    transition: transform 0.2s ease;
+}
+.profile-card:hover .profile-avatar-img {
+    transform: scale(1.05);
+}
+.status-indicator {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 10px;
+    height: 10px;
+    background-color: #10b981;
+    border: 2px solid #fff;
+    border-radius: 50%;
+}
+.dropdown-menu-animated {
+    animation: fadeIn 0.2s ease-in-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+
+/* =========================================================
+   --- STUDENT ATTENDANCE CARD STYLING (Nexus EduSys) ---
+   ========================================================= */
+.student-attendance-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--theme-border) !important;
+}
+
+.student-attendance-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08) !important;
+    border-color: var(--theme-primary) !important;
+}
+
+/* Radio Pill Checked States with Theme Harmony */
+.btn-check:checked + label[for^="p_"] {
+    background-color: #d1fae5 !important;
+    color: #065f46 !important;
+    font-weight: 700 !important;
+    border: 1.5px solid #10b981 !important;
+}
+
+.btn-check:checked + label[for^="a_"] {
+    background-color: #fee2e2 !important;
+    color: #991b1b !important;
+    font-weight: 700 !important;
+    border: 1.5px solid #ef4444 !important;
+}
+
+.btn-check:checked + label[for^="lv_"] {
+    background-color: #e0f2fe !important;
+    color: #075985 !important;
+    font-weight: 700 !important;
+    border: 1.5px solid #0284c7 !important;
+}
+
+.status-pill {
+    transition: all 0.2s ease;
+}
+
+.status-pill:hover {
+    background-color: #f1f5f9 !important;
+}

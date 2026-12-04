@@ -1,0 +1,198 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+<!-- Dynamic page title block: displays edit details or add new student title based on context -->
+{% block title %}{% if student %}Edit Student - {{ student.first_name }}{% else %}Add New Student{% endif %}{% endblock %}
+
+{% block content %}
+<!-- MAIN CONTAINER FOR STUDENT FORM -->
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+            
+            <!-- HEADER SECTION WITH TITLE, SUBTITLE, AND BACK NAVIGATION BUTTON -->
+            <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">
+                        {% if student %}Edit Student Record{% else %}Add New Student{% endif %}
+                    </h4>
+                    <p class="text-muted small mb-0">
+                        {% if student %}Update student personal details and admission information.{% else %}Enter student personal credentials and initial admission details.{% endif %}
+                    </p>
+                </div>
+                <!-- Navigation link back to the student list view -->
+                <a href="{% url 'student_list' %}" class="btn btn-outline-secondary btn-sm px-3 rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+
+            <!-- STUDENT FORM WITH MULTIPART ENCODING FOR FILE UPLOADS -->
+            <form method="POST" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                
+                <!-- SECTION TITLE: STUDENT PERSONAL INFORMATION -->
+                <h5 class="text-primary fw-semibold mb-3" style="font-size: 1.05rem; color: var(--theme-primary, #4f46e5) !important;">
+                    <i class="fa-solid fa-user-graduate me-2"></i> Student Personal Information
+                </h5>
+                <div class="row g-3 mb-4">
+                    
+                    <!-- First Name Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">First Name</label>
+                        {{ student_form.first_name }}
+                        {% if student_form.first_name.errors %}
+                            <div class="text-danger small mt-1">{{ student_form.first_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Last Name Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Last Name</label>
+                        {{ student_form.last_name }}
+                        {% if student_form.last_name.errors %}
+                            <div class="text-danger small mt-1">{{ student_form.last_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Father Name Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Father Name</label>
+                        {{ student_form.father_name }}
+                        {% if student_form.father_name.errors %}
+                            <div class="text-danger small mt-1">{{ student_form.father_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Date of Birth Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Date of Birth</label>
+                        {{ student_form.date_of_birth }}
+                        {% if student_form.date_of_birth.errors %}
+                            <div class="text-danger small mt-1">{{ student_form.date_of_birth.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Emergency Phone Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Emergency Phone</label>
+                        {{ student_form.emergency_phone }}
+                        {% if student_form.emergency_phone.errors %}
+                            <div class="text-danger small mt-1">{{ student_form.emergency_phone.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Home Phone Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Home Phone</label>
+                        {{ student_form.home_phone }}
+                        {% if student_form.home_phone.errors %}
+                            <div class="text-danger small mt-1">{{ student_form.home_phone.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Gender Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Gender</label>
+                        {{ student_form.gender }}
+                        {% if student_form.gender.errors %}
+                            <div class="text-danger small mt-1">{{ student_form.gender.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Registration Status Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Registration Status</label>
+                        {{ student_form.registration_status }}
+                        {% if student_form.registration_status.errors %}
+                            <div class="text-danger small mt-1">{{ student_form.registration_status.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- B Form Number Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">B Form No</label>
+                        {{ student_form.b_form_no }}
+                        {% if student_form.b_form_no.errors %}
+                            <div class="text-danger small mt-1">{{ student_form.b_form_no.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Empty Column for Grid Alignment -->
+                    <div class="col-md-6"></div>
+                    
+                    <!-- Address Field and Error Handling -->
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Address</label>
+                        {{ student_form.address }}
+                        {% if student_form.address.errors %}
+                            <div class="text-danger small mt-1">{{ student_form.address.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- SECTION TITLE: ADMISSION & ACADEMIC INFO -->
+                <h5 class="text-primary fw-semibold mb-3 pt-3 border-top" style="font-size: 1.05rem;color: var(--theme-primary, #4f46e5) !important;">
+                    <i class="fa-solid fa-file-invoice-dollar me-2"></i> Admission & Academic Info
+                </h5>
+                <div class="row g-3 mb-4">
+                    
+                    <!-- Class Level Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Class Level</label>
+                        {{ admission_form.class_level }}
+                        {% if admission_form.class_level.errors %}
+                            <div class="text-danger small mt-1">{{ admission_form.class_level.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Admission Date Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Admission Date</label>
+                        {{ admission_form.admission_date }}
+                        {% if admission_form.admission_date.errors %}
+                            <div class="text-danger small mt-1">{{ admission_form.admission_date.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Admission Fee Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Admission Fee</label>
+                        {{ admission_form.admission_fee }}
+                        {% if admission_form.admission_fee.errors %}
+                            <div class="text-danger small mt-1">{{ admission_form.admission_fee.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Admission Type Field and Error Handling -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Admission Type</label>
+                        {{ admission_form.admission_type }}
+                        {% if admission_form.admission_type.errors %}
+                            <div class="text-danger small mt-1">{{ admission_form.admission_type.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Remarks Field and Error Handling -->
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Remarks</label>
+                        {{ admission_form.remarks }}
+                        {% if admission_form.remarks.errors %}
+                            <div class="text-danger small mt-1">{{ admission_form.remarks.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- FORM ACTION BUTTONS (CANCEL AND SUBMIT) -->
+                <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                    <!-- Cancel link to return to student list without saving -->
+                    <a href="{% url 'student_list' %}" class="btn btn-light border px-4 py-2 rounded-3">Cancel</a>
+                    <!-- Submit button with dynamic text based on whether editing or adding -->
+                    <button type="submit" class="btn btn-dark px-4 py-2 fw-semibold rounded-3 shadow-sm">
+                        {% if student %}Save Changes{% else %}Save Student{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
