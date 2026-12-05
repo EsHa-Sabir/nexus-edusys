@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from academics.models import ClassSection, Enrollment, SubjectAllocation
 from accounts.decorators import role_required
-from accounts.models import Role
+from accounts.models import Role, Student
 
 from .forms import ExamResultOverrideForm, ExamTermForm
 from .models import ExamResult, ExamTerm
@@ -16,6 +16,7 @@ from .selectors import (
     get_class_term_results_for_admin,
     get_exam_results_map,
     get_exam_terms,
+    get_student_exam_portal_data,
     get_student_results_for_override,
     get_teacher_exam_terms,
     get_teacher_subject_allocations,
@@ -306,3 +307,40 @@ def teacher_exam_marks_entry_view(request, term_id):
         'students_data': students_data,
     }
     return render(request, 'exams/teacher_exam_marks_entry.html', context)
+
+
+
+
+@role_required([Role.STUDENT])
+def student_exam_results_view(request):
+    """
+    Displays term-wise exam results across current and previous class enrollments.
+    Shows individual subject marks when term is open, and full grades/totals/percentage
+    when term.is_locked is True.
+    """
+    student = get_object_or_404(Student, user=request.user)
+    selected_enrollment_id = request.GET.get('enrollment_id')
+    selected_term_id = request.GET.get('term_id')
+
+    enrollments, selected_enrollment, terms, selected_term, term_report = get_student_exam_portal_data(
+        student,
+        selected_enrollment_id=selected_enrollment_id,
+        selected_term_id=selected_term_id,
+    )
+
+    is_active_enrollment = bool(
+        selected_enrollment
+        and selected_enrollment.academic_year.is_active
+        and selected_enrollment.enrollment_status == Enrollment.EnrollmentStatus.ACTIVE
+    )
+
+    context = {
+        'student': student,
+        'enrollments': enrollments,
+        'selected_enrollment': selected_enrollment,
+        'is_active_enrollment': is_active_enrollment,
+        'terms': terms,
+        'selected_term': selected_term,
+        'term_report': term_report,
+    }
+    return render(request, 'exams/student_results.html', context)

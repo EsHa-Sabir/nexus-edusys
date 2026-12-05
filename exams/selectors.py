@@ -2,6 +2,7 @@ from collections import defaultdict
 
 from academics.models import Enrollment, SubjectAllocation
 from exams.models import ExamResult
+from exams.services import calculate_grade
 from .models import ExamTerm
 
 
@@ -133,3 +134,90 @@ def get_exam_results_map(term, subject, enrollments):
         term=term, subject=subject, enrollment__in=enrollments
     )
     return {res.enrollment_id: res for res in results}
+
+
+
+
+
+
+
+
+
+
+def get_student_exam_portal_data(student, selected_enrollment_id=None, selected_term_id=None):
+    """
+    Retrieves all enrollments (current and past sessions/classes) for a student,
+    all exam terms for the selected enrollment's academic year, and subject-wise
+    marks (before announcement) or complete transcript (when term.is_locked is True).
+    """
+    enrollments = list(
+        Enrollment.objects.filter(student=student)
+        .select_related(
+            'class_section__class_level',
+            'class_section__section',
+            'academic_year',
+        )
+        .order_by('-academic_year__year_code', '-id')
+    )
+
+    if not enrollments:
+        return [], None, [], None, None
+
+    selected_enrollment = None
+    if selected_enrollment_id:
+        selected_enrollment = next(
+            (e for e in enrollments if str(e.id) == str(selected_enrollment_id)),
+            None,
+        )
+    if not selected_enrollment:
+        selected_enrollment = next(
+            (e for e in enrollments if e.academic_year.is_active),
+            enrollments[0],
+        )
+
+    terms = list(
+        ExamTerm.objects.filter(academic_year=selected_enrollment.academic_year)
+        .order_by('id')
+    )
+
+    if not terms:
+        return enrollments, selected_enrollment, [], None, None
+
+    selected_term = None
+    if selected_term_id:
+        selected_term = next(
+            (t for t in terms if str(t.id) == str(selected_term_id)),
+            None,
+        )
+    if not selected_term:
+        selected_term = terms[-1]
+
+    subject_results = list(
+        ExamResult.objects.filter(enrollment=selected_enrollment, term=selected_term)
+        .select_related('subject')
+        .order_by('subject__subject_name')
+    )
+
+    is_announced = bool(selected_term.is_locked)
+
+    total_marks = sum((r.total_marks for r in subject_results if r.total_marks is not None), 0)
+    obtained_marks = sum((r.obtained_marks for r in subject_results if r.obtained_marks is not None), 0)
+    percentage = round((float(obtained_marks) / float(total_marks)) * 100, 2) if total_marks > 0 else 0
+    overall_grade = calculate_grade(obtained_marks, total_marks) if total_marks > 0 else '-'
+    failed_count = sum(
+        1 for r in subject_results
+        if r.grade == 'F' or r.result_status == ExamResult.ResultStatus.ABSENT
+    )
+
+    term_report = {
+        'term': selected_term,
+        'is_announced': is_announced,
+        'subject_results': subject_results,
+        'total_marks': total_marks,
+        'obtained_marks': obtained_marks,
+        'percentage': percentage,
+        'overall_grade': overall_grade,
+        'failed_count': failed_count,
+    }
+
+    return enrollments, selected_enrollment, terms, selected_term, term_report
